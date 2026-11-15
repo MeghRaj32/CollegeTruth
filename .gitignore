@@ -10,7 +10,6 @@ env/
 
 # Sensitive configuration
 
-
 # Environment files
 .env
 .env.*

@@ -205,7 +205,10 @@
             <a href="/">Home</a>
             <a href="/colleges">Explore Colleges</a>
             <a href="/admin">Admin</a>
-            <a href="/logout">Logout</a>
+            <form method="POST" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">Logout</button>
+</form>
         </div>
 
     </nav>

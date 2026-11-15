@@ -159,60 +159,69 @@
                 </div>
             {% endif %}
 
-            <form method="POST">
+            
+<form method="POST">
 
-                <label>College Name *</label>
+    <!-- CSRF Security Token -->
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token }}"
+    >
 
-                <input
-                    type="text"
-                    name="college_name"
-                    placeholder="Enter college name"
-                    maxlength="255"
-                    required
-                >
+    <label>College Name *</label>
 
-                <label>City *</label>
+    <input
+        type="text"
+        name="college_name"
+        placeholder="Enter college name"
+        maxlength="255"
+        required
+    >
 
-                <input
-                    type="text"
-                    name="city"
-                    placeholder="Enter city"
-                    maxlength="100"
-                    required
-                >
+    <label>City *</label>
 
-                <label>State *</label>
+    <input
+        type="text"
+        name="city"
+        placeholder="Enter city"
+        maxlength="100"
+        required
+    >
 
-                <input
-                    type="text"
-                    name="state"
-                    placeholder="Enter state"
-                    maxlength="100"
-                    required
-                >
+    <label>State *</label>
 
-                <label>Official Website</label>
+    <input
+        type="text"
+        name="state"
+        placeholder="Enter state"
+        maxlength="100"
+        required
+    >
 
-                <input
-                    type="url"
-                    name="official_website"
-                    placeholder="https://example.com"
-                    maxlength="500"
-                >
+    <label>Official Website</label>
 
-                <label>Reason for Suggestion *</label>
+    <input
+        type="url"
+        name="official_website"
+        placeholder="https://example.com"
+        maxlength="500"
+    >
 
-                <textarea
-                    name="reason"
-                    placeholder="Why should this college be added to CollegeTruth?"
-                    required
-                ></textarea>
+    <label>Reason for Suggestion *</label>
 
-                <button type="submit">
-                    Submit College Suggestion
-                </button>
+    <textarea
+        name="reason"
+        placeholder="Why should this college be added to CollegeTruth?"
+        required
+    ></textarea>
 
-            </form>
+    <button type="submit">
+        Submit College Suggestion
+    </button>
+
+</form>
+
 
             <a href="{{ url_for('home') }}" class="back-link">
                 ← Back to Home
@@ -224,4 +233,4 @@
 
 </body>
 </html>
-```
+

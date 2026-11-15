@@ -440,7 +440,10 @@
             <a href="{{ url_for('suggest_college') }}" class="suggest-nav">🏫 Suggest a College</a>
 
             {% if session.get("user_id") %}
-                <a href="/logout">Logout</a>
+                <form method="POST" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">Logout</button>
+</form>
             {% else %}
                 <a href="/login">Login</a>
                 <a href="/register">Register</a>

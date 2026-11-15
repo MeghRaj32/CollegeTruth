@@ -246,7 +246,10 @@
                 </a>
             {% endif %}
 
-            <a href="{{ url_for('logout') }}" class="logout">
+             <form method="POST" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="logout">Logout</button>
+</form>
                 Logout
             </a>
 
@@ -306,6 +309,7 @@
 
             <!-- VERIFICATION FORM -->
             <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
                 <!-- STATUS -->
                 <div class="form-group">

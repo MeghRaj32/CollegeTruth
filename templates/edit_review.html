@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Review | CollegeTruth</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #222;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 25px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #253b80;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .rating-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .rating-item {
+            padding: 12px;
+            border: 1px solid #e0e5ef;
+            border-radius: 9px;
+            transition: border-color 0.2s ease;
+        }
+
+        .rating-item:focus-within {
+            border-color: #3978e8;
+        }
+
+        .rating-item label {
+            margin: 0 0 10px;
+        }
+
+        /* INTERACTIVE STAR RATING */
+
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            margin: 8px 0 5px;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .star-rating button {
+            background: transparent;
+            border: none;
+            padding: 2px;
+            font-size: 32px;
+            line-height: 1.2;
+            color: #c5cbd6;
+            cursor: pointer;
+            transition: color 0.15s ease, transform 0.15s ease;
+        }
+
+        .star-rating button.active {
+            color: #ffc83d;
+        }
+
+        .star-rating button:hover {
+            transform: scale(1.15);
+        }
+
+        .rating-value-text {
+            color: #253b80;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .buttons button,
+        .cancel {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .buttons button {
+            background: #253b80;
+            color: white;
+        }
+
+        .cancel {
+            background: #e5e7eb;
+            color: #222;
+        }
+
+        .buttons button:hover {
+            background: #17295f;
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                padding: 20px;
+            }
+
+            .rating-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .star-rating button {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Edit Your Review</h1>
+
+    <p class="subtitle">
+        Update your experience and help other students make better decisions.
+    </p>
+
+    <form method="POST" id="editReviewForm">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label for="title">Review Title</label>
+
+        <input
+            type="text"
+            id="title"
+            name="title"
+            value="{{ review.title }}"
+            required
+        >
+
+        <label for="review_text">Your Review</label>
+
+        <textarea
+            id="review_text"
+            name="review_text"
+            required
+        >{{ review.review_text }}</textarea>
+
+        <h3>Rate Your College Experience</h3>
+
+        <div class="rating-grid">
+
+            {% for field, heading in [
+                ('teaching', 'Teaching'),
+                ('placements', 'Placements'),
+                ('infrastructure', 'Infrastructure'),
+                ('faculty', 'Faculty'),
+                ('campus_life', 'Campus Life'),
+                ('hostel', 'Hostel'),
+                ('canteen', 'Canteen'),
+                ('overall', 'Overall Experience')
+            ] %}
+
+            <div class="rating-item">
+
+                <label>{{ heading }}</label>
+
+                <input
+                    type="hidden"
+                    name="{{ field }}"
+                    class="rating-value"
+                    value="{{ review[field]|int }}"
+                >
+
+                <div
+                    class="star-rating"
+                    data-rating="{{ review[field]|int }}"
+                >
+                    {% for number in range(1, 6) %}
+
+                    <button
+                        type="button"
+                        data-value="{{ number }}"
+                        aria-label="{{ number }} out of 5 stars"
+                        aria-pressed="{% if review[field]|int == number %}true{% else %}false{% endif %}"
+                    >★</button>
+
+                    {% endfor %}
+                </div>
+
+                <div class="rating-value-text">
+                    {{ review[field]|int }} out of 5 stars
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <label for="recommend">
+            Would you recommend this college?
+        </label>
+
+        <select id="recommend" name="recommend" required>
+
+            <option value="1"
+                {% if review.recommend|int == 1 %}selected{% endif %}>
+                Yes
+            </option>
+
+            <option value="0"
+                {% if review.recommend|int == 0 %}selected{% endif %}>
+                No
+            </option>
+
+        </select>
+
+        <div class="buttons">
+
+            <button type="submit">Save Changes</button>
+
+            <a
+                class="cancel"
+                href="{{ url_for('colleges_page', college_id=review.college_id) }}"
+            >
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+document.querySelectorAll(".rating-item").forEach(item => {
+
+    const starContainer = item.querySelector(".star-rating");
+    const stars = starContainer.querySelectorAll("button");
+    const hiddenInput = item.querySelector(".rating-value");
+    const ratingText = item.querySelector(".rating-value-text");
+
+    function updateRating(value) {
+
+        stars.forEach(star => {
+
+            const starValue = Number(star.dataset.value);
+
+            star.classList.toggle("active", starValue <= value);
+
+            star.setAttribute(
+                "aria-pressed",
+                starValue === value ? "true" : "false"
+            );
+
+        });
+
+        hiddenInput.value = value;
+        ratingText.textContent = value + " out of 5 stars";
+        starContainer.dataset.rating = value;
+    }
+
+    // Display the existing saved rating.
+    updateRating(Number(hiddenInput.value));
+
+    // Normal star selection.
+    stars.forEach(star => {
+
+        star.addEventListener("click", () => {
+            updateRating(Number(star.dataset.value));
+        });
+
+    });
+
+    // Sliding star selection.
+    let dragging = false;
+
+    starContainer.addEventListener("pointerdown", event => {
+
+        const star = event.target.closest("button[data-value]");
+
+        if (!star) return;
+
+        dragging = true;
+
+        starContainer.setPointerCapture(event.pointerId);
+
+        updateRating(Number(star.dataset.value));
+
+    });
+
+    starContainer.addEventListener("pointermove", event => {
+
+        if (!dragging) return;
+
+        const element = document.elementFromPoint(
+            event.clientX,
+            event.clientY
+        );
+
+        if (!element) return;
+
+        const star = element.closest(
+            ".star-rating button[data-value]"
+        );
+
+        if (star && starContainer.contains(star)) {
+            updateRating(Number(star.dataset.value));
+        }
+
+    });
+
+    function stopDragging() {
+        dragging = false;
+    }
+
+    starContainer.addEventListener("pointerup", stopDragging);
+    starContainer.addEventListener("pointercancel", stopDragging);
+
+});
+
+
+// Validate all eight ratings before saving.
+document.getElementById("editReviewForm").addEventListener(
+    "submit",
+    function(event) {
+
+        const ratings = this.querySelectorAll(".rating-value");
+
+        for (const rating of ratings) {
+
+            if (
+                !rating.value ||
+                Number(rating.value) < 1 ||
+                Number(rating.value) > 5
+            ) {
+
+                event.preventDefault();
+
+                alert("Please select all eight star ratings.");
+
+                rating.closest(".rating-item").scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+                return;
+            }
+        }
+
+    }
+);
+</script>
+
+</body>
+</html>

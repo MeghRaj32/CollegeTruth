@@ -1,15 +1,9 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, abort
 import pymysql
 import config
 import os
-print("========== CONFIG FILE CHECK ==========")
-print("Loaded config file:", config.__file__)
-print("Cloud name type:", type(config.CLOUDINARY_CLOUD_NAME))
-print("Cloud name present:", bool(config.CLOUDINARY_CLOUD_NAME))
-print("API key present:", bool(config.CLOUDINARY_API_KEY))
-print("API secret present:", bool(config.CLOUDINARY_API_SECRET))
-print("=======================================")
 import random
+import secrets
 import time
 import smtplib
 from urllib.parse import urlparse
@@ -29,6 +23,75 @@ import cloudinary.uploader
 app = Flask(__name__)
 
 app.secret_key = config.SECRET_KEY
+
+# Secure browser session defaults. Render serves the site over HTTPS.
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=(
+        os.getenv("SESSION_COOKIE_SECURE", "true" if os.getenv("RENDER") else "false").lower()
+        == "true"
+    ),
+    PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 7,
+    SESSION_REFRESH_EACH_REQUEST=False,
+    MAX_CONTENT_LENGTH=60 * 1024 * 1024,  # 50 MB video + multipart overhead
+)
+
+# CSRF protection for every state-changing POST request.
+def get_csrf_token():
+    token = session.get("_csrf_token")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    return token
+
+
+@app.context_processor
+def inject_csrf_token():
+    return {"csrf_token": get_csrf_token()}
+
+
+@app.before_request
+def protect_post_requests():
+    if request.method == "POST":
+        submitted_token = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token", "")
+        expected_token = session.get("_csrf_token", "")
+        if not expected_token or not submitted_token or not secrets.compare_digest(
+            str(expected_token), str(submitted_token)
+        ):
+            abort(400, description="Your form security token is missing or expired. Please refresh the page and try again.")
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; "
+        "img-src 'self' data: https:; "
+        "media-src 'self' blob: https:; "
+        "style-src 'self' 'unsafe-inline' https:; "
+        "script-src 'self' 'unsafe-inline' https:; "
+        "connect-src 'self' https:; "
+        "font-src 'self' data: https:; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'"
+    )
+    return response
+
+
+@app.errorhandler(413)
+def request_entity_too_large(_error):
+    return (
+        "The uploaded request is too large. Images are limited to 10 MB and videos to 50 MB.",
+        413
+    )
+
 
 # Cloudinary configuration (credentials are read from environment/config.py).
 cloudinary.config(
@@ -75,54 +138,91 @@ def suggest_college():
             message = "Please fill in all required fields."
             message_type = "error"
 
-        elif official_website and not official_website.startswith(("http://", "https://")):
+        elif official_website and not official_website.startswith(
+            ("http://", "https://")
+        ):
 
             message = "Please enter a valid website starting with http:// or https://."
             message_type = "error"
 
         else:
 
-            connection = get_db_connection()
+            current_time = time.time()
 
-            try:
-                with connection.cursor() as cursor:
+            first_sent_at = session.get("suggestion_first_sent_at")
+            last_sent_at = session.get("suggestion_last_sent_at")
+            send_count = session.get("suggestion_send_count", 0)
 
-                    cursor.execute("""
-                        INSERT INTO college_suggestions
-                        (
+            # Reset hourly request window
+            if first_sent_at is None or current_time - first_sent_at > 3600:
+
+                first_sent_at = current_time
+                last_sent_at = None
+                send_count = 0
+
+            # Maximum 3 suggestions per hour
+            if send_count >= 3:
+
+                message = "Suggestion limit reached. Please try again after one hour."
+                message_type = "error"
+
+            # 60-second cooldown
+            elif (
+                last_sent_at is not None
+                and current_time - last_sent_at < 60
+            ):
+
+                message = "Please wait 60 seconds before submitting another suggestion."
+                message_type = "error"
+
+            else:
+
+                # Record the submission attempt
+                session["suggestion_first_sent_at"] = first_sent_at
+                session["suggestion_last_sent_at"] = current_time
+                session["suggestion_send_count"] = send_count + 1
+
+                connection = get_db_connection()
+
+                try:
+                    with connection.cursor() as cursor:
+
+                        cursor.execute("""
+                            INSERT INTO college_suggestions
+                            (
+                                college_name,
+                                city,
+                                state,
+                                official_website,
+                                reason,
+                                submitted_by,
+                                status
+                            )
+                            VALUES (%s, %s, %s, %s, %s, %s, 'pending')
+                        """, (
                             college_name,
                             city,
                             state,
-                            official_website,
+                            official_website or None,
                             reason,
-                            submitted_by,
-                            status
-                        )
-                        VALUES (%s, %s, %s, %s, %s, %s, 'pending')
-                    """, (
-                        college_name,
-                        city,
-                        state,
-                        official_website or None,
-                        reason,
-                        session.get("user_id")
-                    ))
+                            session.get("user_id")
+                        ))
 
-                connection.commit()
+                    connection.commit()
 
-                message = "Your college suggestion has been submitted successfully!"
-                message_type = "success"
+                    message = "Your college suggestion has been submitted successfully!"
+                    message_type = "success"
 
-            except Exception as e:
+                except Exception as e:
 
-                connection.rollback()
-                print("College Suggestion Error:", e)
+                    connection.rollback()
+                    print("College Suggestion Error:", e)
 
-                message = "Something went wrong. Please try again."
-                message_type = "error"
+                    message = "Something went wrong. Please try again."
+                    message_type = "error"
 
-            finally:
-                connection.close()
+                finally:
+                    connection.close()
 
     return render_template(
         "suggest_college.html",
@@ -1633,7 +1733,7 @@ def edit_review(review_id):
     return redirect(
         url_for(
             "college_profile",
-            college_id=review[1]
+            college_id=review["college_id"]
         )
     )
 
@@ -1642,193 +1742,107 @@ def edit_review(review_id):
 # DELETE REVIEW
 # =========================================================
 
-@app.route(
-    "/review/<int:review_id>/delete",
-    methods=["POST"]
-)
+@app.route("/review/<int:review_id>/delete", methods=["POST"])
 def delete_review(review_id):
 
     if "user_id" not in session:
-
-        return redirect(
-            url_for("login")
-        )
-
+        return redirect(url_for("login"))
 
     connection = get_db_connection()
 
     try:
-
         with connection.cursor() as cursor:
 
             cursor.execute(
                 """
                 SELECT college_id
                 FROM reviews
-
-                WHERE id = %s
-                AND user_id = %s
+                WHERE id = %s AND user_id = %s
                 """,
-                (
-                    review_id,
-                    session["user_id"]
-                )
+                (review_id, session["user_id"])
             )
 
             review = cursor.fetchone()
 
-
             if review is None:
-
                 return (
                     "Review not found or you do not have permission to delete it.",
                     404
                 )
 
-
-            college_id = review[0]
-
+            college_id = review["college_id"]
 
             cursor.execute(
                 """
                 DELETE FROM reviews
-
-                WHERE id = %s
-                AND user_id = %s
+                WHERE id = %s AND user_id = %s
                 """,
-                (
-                    review_id,
-                    session["user_id"]
-                )
+                (review_id, session["user_id"])
             )
-
 
         connection.commit()
 
     finally:
-
         connection.close()
 
-
     return redirect(
-        url_for(
-            "college_profile",
-            college_id=college_id
-        )
+        url_for("college_profile", college_id=college_id)
     )
+# =========================================================
+# REGISTER
+# =========================================================
 
 
 # =========================================================
 # REGISTER
 # =========================================================
 
-@app.route(
-    "/register",
-    methods=["GET", "POST"]
-)
+@app.route("/register", methods=["GET", "POST"])
 def register():
 
     if request.method == "GET":
+        return render_template("register.html")
 
-        return render_template(
-            "register.html"
-        )
-
-
-    email = request.form.get(
-        "email",
-        ""
-    ).strip()
-
-
-    password = request.form.get(
-        "password",
-        ""
-    )
-
-
-    anonymous_name = request.form.get(
-        "anonymous_name",
-        ""
-    ).strip()
-
+    email = request.form.get("email", "").strip()
+    password = request.form.get("password", "")
+    anonymous_name = request.form.get("anonymous_name", "").strip()
 
     if not email or not password or not anonymous_name:
-
-        return (
-            "All fields are required.",
-            400
-        )
-
+        return "All fields are required.", 400
 
     if len(password) < 8:
-
-        return (
-            "Password must be at least 8 characters.",
-            400
-        )
-
+        return "Password must be at least 8 characters.", 400
 
     connection = get_db_connection()
 
     try:
-
         with connection.cursor() as cursor:
-
-            cursor.execute(
-                """
+            cursor.execute("""
                 SELECT id
                 FROM users
-
                 WHERE email = %s
                 OR anonymous_name = %s
-                """,
-                (
-                    email,
-                    anonymous_name
-                )
-            )
+            """, (email, anonymous_name))
 
             existing_user = cursor.fetchone()
 
     finally:
-
         connection.close()
 
-
     if existing_user:
-
-        return (
-            "Email or anonymous username already exists.",
-            409
-        )
-
+        return "Email or anonymous username already exists.", 409
 
     otp = generate_otp()
-
-
-    password_hash = generate_password_hash(
-        password
-    )
-
+    password_hash = generate_password_hash(password)
 
     session["otp_email"] = email
-
     session["otp_username"] = anonymous_name
-
     session["otp_password_hash"] = password_hash
-
-    session["otp_code_hash"] = (
-        generate_password_hash(otp)
-    )
-
+    session["otp_code_hash"] = generate_password_hash(otp)
     session["otp_created_at"] = time.time()
-
     session["otp_purpose"] = "registration"
 
-
     try:
-
         send_otp_email(
             email,
             otp,
@@ -1836,11 +1850,7 @@ def register():
         )
 
     except Exception as error:
-
-        print(
-            "OTP EMAIL ERROR:",
-            error
-        )
+        print("OTP EMAIL ERROR:", error)
 
         session.pop("otp_email", None)
         session.pop("otp_username", None)
@@ -1849,370 +1859,209 @@ def register():
         session.pop("otp_created_at", None)
         session.pop("otp_purpose", None)
 
-        return (
-            "Unable to send OTP. Please check your Gmail settings.",
-            500
-        )
+        return "Unable to send OTP. Please check your Gmail settings.", 500
 
-
-    return redirect(
-        url_for("verify_otp")
-    )
+    return redirect(url_for("verify_otp"))
 
 
 # =========================================================
 # VERIFY OTP
 # =========================================================
 
-@app.route(
-    "/verify-otp",
-    methods=["GET", "POST"]
-)
+@app.route("/verify-otp", methods=["GET", "POST"])
 def verify_otp():
 
     if "otp_code_hash" not in session:
-
-        return redirect(
-            url_for("register")
-        )
-
+        return redirect(url_for("register"))
 
     if request.method == "GET":
-
         return render_template(
             "verify_otp.html",
             email=session.get("otp_email"),
-            purpose=session.get(
-                "otp_purpose",
-                "registration"
-            ),
+            purpose=session.get("otp_purpose", "registration"),
             error=None
         )
 
-
-    entered_otp = request.form.get(
-        "otp",
-        ""
-    ).strip()
-
-
-    created_at = session.get(
-        "otp_created_at"
-    )
-
+    entered_otp = request.form.get("otp", "").strip()
+    created_at = session.get("otp_created_at")
 
     if created_at is None:
-
         return render_template(
             "verify_otp.html",
             email=session.get("otp_email"),
-            purpose=session.get(
-                "otp_purpose",
-                "registration"
-            ),
+            purpose=session.get("otp_purpose", "registration"),
             error="OTP session expired. Please try again."
         )
 
-
     if time.time() - created_at > 300:
 
-        session.pop(
-            "otp_code_hash",
-            None
-        )
-
-        session.pop(
-            "otp_created_at",
-            None
-        )
+        session.pop("otp_code_hash", None)
+        session.pop("otp_created_at", None)
 
         return render_template(
             "verify_otp.html",
             email=session.get("otp_email"),
-            purpose=session.get(
-                "otp_purpose",
-                "registration"
-            ),
+            purpose=session.get("otp_purpose", "registration"),
             error="OTP expired. Please request a new OTP."
         )
 
-
     if not check_password_hash(
-        session.get(
-            "otp_code_hash",
-            ""
-        ),
+        session.get("otp_code_hash", ""),
         entered_otp
     ):
-
         return render_template(
             "verify_otp.html",
             email=session.get("otp_email"),
-            purpose=session.get(
-                "otp_purpose",
-                "registration"
-            ),
+            purpose=session.get("otp_purpose", "registration"),
             error="Incorrect OTP. Please try again."
         )
 
-
-    email = session.get(
-        "otp_email"
-    )
-
-    anonymous_name = session.get(
-        "otp_username"
-    )
-
-    password_hash = session.get(
-        "otp_password_hash"
-    )
-
-    otp_purpose = session.get(
-        "otp_purpose",
-        "registration"
-    )
-
+    email = session.get("otp_email")
+    anonymous_name = session.get("otp_username")
+    password_hash = session.get("otp_password_hash")
+    otp_purpose = session.get("otp_purpose", "registration")
 
     # ---------------------------------------------------------
-    # COMPLETE LOGIN
+    # LEGACY LOGIN OTP BRANCH
     # ---------------------------------------------------------
 
     if otp_purpose == "login":
 
-        user_id = session.get(
-            "otp_user_id"
-        )
+        user_id = session.get("otp_user_id")
 
         if not user_id:
-
             session.clear()
-
-            return redirect(
-                url_for("login")
-            )
+            return redirect(url_for("login"))
 
         connection = get_db_connection()
 
         try:
-
             with connection.cursor() as cursor:
-
-                cursor.execute(
-                    """
+                cursor.execute("""
                     SELECT is_admin
                     FROM users
                     WHERE id = %s
-                    """,
-                    (
-                        user_id,
-                    )
-                )
+                """, (user_id,))
 
                 user = cursor.fetchone()
 
         finally:
-
             connection.close()
+
+        if not user:
+            session.clear()
+            return redirect(url_for("login"))
 
         session.clear()
 
         session["user_id"] = user_id
-
         session["email"] = email
+        session["anonymous_name"] = anonymous_name
+        session["is_admin"] = bool(user["is_admin"])
+        session.permanent = True
 
-        session["anonymous_name"] = (
-            anonymous_name
-        )
-
-        session["is_admin"] = (
-            bool(user[0]) if user else False
-        )
-
-        return redirect(
-            url_for("home")
-        )
-
-
+        return redirect(url_for("home"))
 
     # ---------------------------------------------------------
-    # COMPLETE REGISTRATION
+    # COMPLETE REGISTRATION + AUTOMATIC LOGIN
     # ---------------------------------------------------------
 
     connection = get_db_connection()
 
     try:
-
         with connection.cursor() as cursor:
 
-            cursor.execute(
-                """
+            cursor.execute("""
                 SELECT id
                 FROM users
-
                 WHERE email = %s
                 OR anonymous_name = %s
-                """,
-                (
-                    email,
-                    anonymous_name
-                )
-            )
+            """, (email, anonymous_name))
 
             existing_user = cursor.fetchone()
 
-
             if existing_user:
-
                 connection.rollback()
+                return "Email or anonymous username already exists.", 409
 
-                return (
-                    "Email or anonymous username already exists.",
-                    409
-                )
-
-
-            cursor.execute(
-                """
+            cursor.execute("""
                 INSERT INTO users
                 (
                     email,
                     password_hash,
                     anonymous_name
                 )
-
                 VALUES
                 (
                     %s,
                     %s,
                     %s
                 )
-                """,
-                (
-                    email,
-                    password_hash,
-                    anonymous_name
-                )
-            )
+            """, (
+                email,
+                password_hash,
+                anonymous_name
+            ))
 
+            # Preserve the newly created user's ID
+            new_user_id = cursor.lastrowid
 
         connection.commit()
 
     finally:
-
         connection.close()
 
+    # Clear temporary OTP information
+    session.clear()
 
-    session.pop(
-        "otp_email",
-        None
-    )
+    # Automatically log in newly registered user
+    session["user_id"] = new_user_id
+    session["email"] = email
+    session["anonymous_name"] = anonymous_name
+    session["is_admin"] = False
+    session.permanent = True
 
-    session.pop(
-        "otp_username",
-        None
-    )
-
-    session.pop(
-        "otp_password_hash",
-        None
-    )
-
-    session.pop(
-        "otp_code_hash",
-        None
-    )
-
-    session.pop(
-        "otp_created_at",
-        None
-    )
-
-    session.pop(
-        "otp_user_id",
-        None
-    )
-
-    session.pop(
-        "otp_purpose",
-        None
-    )
-
-
-    return redirect(
-        url_for("login")
-    )
+    return redirect(url_for("home"))
 
 
 # =========================================================
 # RESEND OTP
 # =========================================================
 
-@app.route(
-    "/resend-otp",
-    methods=["POST"]
-)
+@app.route("/resend-otp", methods=["POST"])
 def resend_otp():
 
     if "otp_email" not in session:
-
-        return redirect(
-            url_for("register")
-        )
-
+        return redirect(url_for("register"))
 
     new_otp = generate_otp()
 
-
-    session["otp_code_hash"] = (
-        generate_password_hash(new_otp)
-    )
-
-    session["otp_created_at"] = (
-        time.time()
-    )
-
+    session["otp_code_hash"] = generate_password_hash(new_otp)
+    session["otp_created_at"] = time.time()
 
     try:
-
         send_otp_email(
             session["otp_email"],
             new_otp,
-            purpose=session.get(
-                "otp_purpose",
-                "registration"
-            )
+            purpose=session.get("otp_purpose", "registration")
         )
 
     except Exception as error:
-
-        print(
-            "RESEND OTP ERROR:",
-            error
-        )
+        print("RESEND OTP ERROR:", error)
 
         return render_template(
             "verify_otp.html",
             email=session.get("otp_email"),
-            purpose=session.get(
-                "otp_purpose",
-                "registration"
-            ),
+            purpose=session.get("otp_purpose", "registration"),
             error="Unable to resend OTP. Please try again."
         )
-
 
     return render_template(
         "verify_otp.html",
         email=session.get("otp_email"),
-        purpose=session.get(
-            "otp_purpose",
-            "registration"
-        ),
+        purpose=session.get("otp_purpose", "registration"),
         error="A new OTP has been sent to your email."
     )
-
-
 # =========================================================
 # LOGIN
 # =========================================================
@@ -2409,6 +2258,50 @@ def admin_dashboard():
         pending_count=pending_count,
         recent_colleges=recent_colleges,
         username=session.get("anonymous_name")
+    )
+    # =========================================================
+# ADMIN USER MANAGEMENT
+# =========================================================
+
+@app.route("/admin/users")
+def admin_users():
+
+    denied = admin_required()
+
+    if denied:
+        return denied
+
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            cursor.execute("""
+                SELECT
+                    id,
+                    anonymous_name,
+                    email,
+                    is_admin
+                FROM users
+                ORDER BY id DESC
+            """)
+
+            users = cursor.fetchall()
+
+            cursor.execute("""
+                SELECT COUNT(*) AS total
+                FROM users
+            """)
+
+            user_count = cursor.fetchone()["total"]
+
+    finally:
+        connection.close()
+
+    return render_template(
+        "admin_users.html",
+        users=users,
+        user_count=user_count
     )
 # =========================================================
 # ADMIN COLLEGES
@@ -3187,11 +3080,10 @@ def admin_delete_review(review_id):
 # LOGOUT
 # =========================================================
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     return redirect(url_for("home"))
-
 
 # =========================================================
 # STARTUP

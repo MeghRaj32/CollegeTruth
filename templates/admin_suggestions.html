@@ -377,6 +377,7 @@
                                     'Are you sure you want to approve this college?'
                                 );"
                             >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
                                 <button
                                     type="submit"
@@ -398,6 +399,7 @@
                                     'Are you sure you want to reject this suggestion?'
                                 );"
                             >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
                                 <input
                                     type="text"

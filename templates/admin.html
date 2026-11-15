@@ -251,7 +251,10 @@
             <a href="/admin" class="admin-link">🛡️ Admin</a>
         {% endif %}
 
-        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+        <form method="POST" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="logout">Logout</button>
+</form>
     </div>
 </nav>
 
@@ -296,6 +299,10 @@
 
     
 <div class="actions">
+    <a href="{{ url_for('admin_users') }}" class="action-card">
+    <h3>👥 Manage Users</h3>
+    <p>View all registered students, email addresses and administrator accounts.</p>
+</a>
 
     <a href="{{ url_for('admin_college_suggestions') }}" class="action-card">
 
