@@ -1,153 +1,355 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="#080d1b">
     <title>Login | CollegeTruth</title>
 
     <style>
-        * {
-            box-sizing: border-box;
+        :root {
+            --bg: #080d1b;
+            --card: rgba(16, 24, 43, .92);
+            --border: rgba(148, 163, 184, .17);
+            --text: #f8fafc;
+            --muted: #a5b1c7;
+            --blue: #68a5ff;
+            --blue-strong: #3978ed;
+            --cyan: #65d6e8;
         }
 
+        * { box-sizing: border-box; }
+
+        html { min-height: 100%; }
+
         body {
+            min-height: 100vh;
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #0b1020;
-            color: white;
+            display: grid;
+            place-items: center;
+            padding: 28px 18px;
+            overflow-x: hidden;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 12% 8%, rgba(45, 105, 210, .2), transparent 31rem),
+                radial-gradient(ellipse at 92% 90%, rgba(33, 179, 194, .12), transparent 29rem),
+                var(--bg);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        a { color: inherit; }
+
+        .ambient {
+            position: fixed;
+            z-index: -1;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: rgba(57, 120, 237, .13);
+            filter: blur(75px);
+            pointer-events: none;
+            animation: float 9s ease-in-out infinite alternate;
+        }
+
+        .ambient.one { top: 8%; left: 4%; }
+        .ambient.two {
+            right: 4%;
+            bottom: 5%;
+            background: rgba(101, 214, 232, .1);
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+            from { transform: translate3d(0, 0, 0); }
+            to { transform: translate3d(22px, -18px, 0); }
         }
 
         .container {
-            width: 100%;
-            max-width: 500px;
-            margin: 80px auto;
-            padding: 25px;
+            width: min(100%, 470px);
+            animation: cardEnter .65s cubic-bezier(.2, .75, .25, 1) both;
+        }
+
+        @keyframes cardEnter {
+            from { opacity: 0; transform: translateY(20px) scale(.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         .back {
-            color: #7daeff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 20px 3px;
+            color: #a9caff;
             text-decoration: none;
+            font-size: 13px;
+            font-weight: 650;
+            transition: color .2s ease, transform .2s ease;
+        }
+
+        .back:hover {
+            color: #fff;
+            transform: translateX(-3px);
         }
 
         .card {
-            margin-top: 30px;
-            background: #151d33;
-            border: 1px solid #26314d;
-            border-radius: 20px;
-            padding: 35px;
+            position: relative;
+            overflow: hidden;
+            padding: clamp(27px, 6vw, 42px);
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            background: var(--card);
+            box-shadow: 0 28px 85px rgba(0, 0, 0, .38);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .card::before {
+            position: absolute;
+            top: 0;
+            left: 40px;
+            width: 90px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--blue), var(--cyan), transparent);
+            content: "";
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 54px;
+            height: 54px;
+            margin-bottom: 25px;
+            place-items: center;
+            border: 1px solid rgba(104, 165, 255, .3);
+            border-radius: 17px;
+            background: linear-gradient(145deg, rgba(57, 120, 237, .25), rgba(101, 214, 232, .1));
+            box-shadow: 0 10px 28px rgba(57, 120, 237, .15);
+            font-size: 26px;
+        }
+
+        .eyebrow {
+            margin: 0 0 9px;
+            color: var(--cyan);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
 
         h1 {
-            margin-bottom: 10px;
+            margin: 0 0 10px;
+            font-size: clamp(28px, 6vw, 35px);
+            font-weight: 820;
+            letter-spacing: -1.4px;
+            line-height: 1.15;
         }
 
         .subtitle {
-            color: #9da7bd;
-            line-height: 1.5;
-            margin-bottom: 30px;
+            margin: 0 0 30px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.75;
         }
+
+        .form-group { margin-bottom: 19px; }
 
         label {
             display: block;
             margin-bottom: 8px;
-            color: #d7dbea;
+            color: #d7e1f1;
+            font-size: 13px;
+            font-weight: 650;
         }
+
+        .input-wrap { position: relative; }
 
         input {
             width: 100%;
-            padding: 13px;
-            margin-bottom: 20px;
-            border: 1px solid #303b58;
-            border-radius: 9px;
-            background: #0f1528;
-            color: white;
+            min-height: 49px;
+            padding: 13px 14px;
+            border: 1px solid #303d59;
+            border-radius: 11px;
             outline: none;
+            color: #f8fafc;
+            background: rgba(8, 13, 27, .78);
+            font: inherit;
+            font-size: 14px;
+            transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
         }
+
+        input::placeholder { color: #71809a; }
 
         input:focus {
-            border-color: #3978e8;
+            border-color: var(--blue);
+            background: rgba(8, 13, 27, .96);
+            box-shadow: 0 0 0 4px rgba(57, 120, 237, .13);
         }
 
-        button {
-            width: 100%;
-            padding: 13px;
-            border: none;
-            border-radius: 9px;
-            background: #3978e8;
-            color: white;
-            font-weight: bold;
+        input[type="password"], input[type="text"].password-input {
+            padding-right: 76px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            padding: 5px 3px;
+            transform: translateY(-50%);
+            border: 0;
+            color: #8ebcff;
+            background: transparent;
             cursor: pointer;
+            font-size: 11px;
+            font-weight: 750;
         }
 
-        button:hover {
-            background: #2867d7;
+        .toggle-password:hover { color: #fff; }
+
+        .submit-button {
+            display: flex;
+            width: 100%;
+            min-height: 49px;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin-top: 8px;
+            border: 0;
+            border-radius: 11px;
+            color: #fff;
+            background: linear-gradient(110deg, #3978ed, #2865d6);
+            box-shadow: 0 10px 25px rgba(57, 120, 237, .22);
+            cursor: pointer;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 750;
+            transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
         }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(57, 120, 237, .32);
+            filter: brightness(1.08);
+        }
+
+        .submit-button:active { transform: translateY(0); }
 
         .register {
+            margin-top: 25px;
+            padding-top: 21px;
+            border-top: 1px solid rgba(148, 163, 184, .12);
+            color: var(--muted);
             text-align: center;
-            margin-top: 20px;
-            color: #9da7bd;
+            font-size: 13px;
         }
 
         .register a {
-            color: #7daeff;
+            margin-left: 4px;
+            color: #8ebcff;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .register a:hover {
+            color: #fff;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        a:focus-visible, button:focus-visible, input:focus-visible {
+            outline: 3px solid rgba(101, 214, 232, .8);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 20px 14px; }
+            .card { border-radius: 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
         }
     </style>
 </head>
 
 <body>
+    <div class="ambient one" aria-hidden="true"></div>
+    <div class="ambient two" aria-hidden="true"></div>
 
-<div class="container">
+    <main class="container">
+        <a class="back" href="{{ url_for('home') }}">← Back to CollegeTruth</a>
 
-    <a class="back" href="/">
-        ← Back to CollegeTruth
-    </a>
+        <section class="card" aria-labelledby="login-heading">
+            <div class="brand-mark" aria-hidden="true">🎓</div>
+            <p class="eyebrow">Welcome to CollegeTruth</p>
+            <h1 id="login-heading">Welcome back 👋</h1>
+            <p class="subtitle">
+                Login to share your college experience anonymously.
+            </p>
 
-    <div class="card">
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
-        <h1>Welcome back 👋</h1>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        placeholder="your@email.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
 
-        <p class="subtitle">
-            Login to share your college experience anonymously.
-        </p>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <input
+                            id="password"
+                            type="password"
+                            name="password"
+                            placeholder="Your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button
+                            class="toggle-password"
+                            type="button"
+                            id="togglePassword"
+                            aria-controls="password"
+                            aria-pressed="false"
+                        >Show</button>
+                    </div>
+                </div>
 
-        <form method="POST">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="submit-button" type="submit">
+                    Login <span aria-hidden="true">→</span>
+                </button>
+            </form>
 
-            <label>Email</label>
+            <div class="register">
+                Don't have an account?
+                <a href="{{ url_for('register') }}">Create one</a>
+            </div>
+        </section>
+    </main>
 
-            <input
-                type="email"
-                name="email"
-                placeholder="your@email.com"
-                required
-            >
+    <script>
+        (function () {
+            const passwordInput = document.getElementById("password");
+            const toggleButton = document.getElementById("togglePassword");
 
-            <label>Password</label>
-
-            <input
-                type="password"
-                name="password"
-                placeholder="Your password"
-                required
-            >
-
-            <button type="submit">
-                Login
-            </button>
-
-        </form>
-
-        <div class="register">
-            Don't have an account?
-            <a href="/register">Create one</a>
-        </div>
-
-    </div>
-
-</div>
-
+            toggleButton.addEventListener("click", function () {
+                const isPassword = passwordInput.type === "password";
+                passwordInput.type = isPassword ? "text" : "password";
+                toggleButton.textContent = isPassword ? "Hide" : "Show";
+                toggleButton.setAttribute("aria-pressed", String(isPassword));
+            });
+        })();
+    </script>
 </body>
 </html>

@@ -1,343 +1,219 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Reviews — CollegeTruth</title>
-
     <style>
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            color-scheme: dark;
+            --ct-border: rgba(125, 174, 255, 0.16);
+            --ct-muted: #9da9c0;
+            --ct-blue: #78aaff;
         }
-
+        html { scroll-behavior: smooth; }
         body {
+            min-height: 100vh;
             font-family: Arial, sans-serif;
-            background: #0b1020;
-            color: white;
+            color: #fff;
+            line-height: 1.5;
+            overflow-x: hidden;
+            background:
+                radial-gradient(ellipse at 12% 5%, rgba(55,104,190,.16), transparent 34%),
+                radial-gradient(ellipse at 90% 42%, rgba(40,78,145,.12), transparent 32%),
+                linear-gradient(145deg, #080d1b 0%, #0b1224 52%, #0a1020 100%);
+            background-attachment: fixed;
         }
-
         nav {
-            height: 70px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 8%;
-            border-bottom: 1px solid #20283d;
+            position: sticky; top: 0; z-index: 20;
+            min-height: 72px; height: auto;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 22px; padding: 13px 8%;
+            background: rgba(8,13,27,.88);
+            border-bottom: 1px solid var(--ct-border);
+            backdrop-filter: blur(18px);
         }
-
         .logo {
-            color: #6ea8fe;
-            font-size: 25px;
-            font-weight: bold;
-            text-decoration: none;
+            color: var(--ct-blue); font-size: 24px; font-weight: 800;
+            text-decoration: none; white-space: nowrap;
         }
-
         .nav-links {
-            display: flex;
-            gap: 25px;
+            display: flex; align-items: center; flex-wrap: wrap; gap: 20px;
         }
-
         .nav-links a {
-            color: #d7dbea;
-            text-decoration: none;
+            color: #d7dbea; text-decoration: none; font-size: 14px;
+            font-weight: 600; transition: color .2s ease;
         }
-
-        .nav-links a:hover {
-            color: #6ea8fe;
+        .nav-links a:hover { color: var(--ct-blue); }
+        .nav-links form { margin: 0; }
+        .nav-links button {
+            padding: 9px 14px; border: 1px solid rgba(125,174,255,.28);
+            border-radius: 10px; color: #dce8ff;
+            background: rgba(75,124,207,.14); font-weight: 700; cursor: pointer;
         }
-
-        .container {
-            max-width: 1000px;
-            margin: auto;
-            padding: 70px 25px;
-        }
-
+        .nav-links button:hover { background: rgba(75,124,207,.28); }
+        .container { width: min(100% - 40px, 1000px); margin: auto; padding: 54px 0 85px; }
         .back {
-            color: #7daeff;
-            text-decoration: none;
+            display: inline-block; color: #9fc2ff; text-decoration: none;
+            font-size: 14px; font-weight: 600; transition: transform .2s ease;
         }
-
-        .heading {
-            text-align: center;
-            margin: 35px 0 50px;
-        }
-
+        .back:hover { transform: translateX(-4px); color: #fff; }
+        .heading { text-align: center; margin: 35px 0 42px; animation: fadeUp .6s ease both; }
         .heading h1 {
-            font-size: 45px;
-            margin-bottom: 15px;
+            margin-bottom: 12px; font-size: clamp(34px,5vw,48px);
+            font-weight: 800; letter-spacing: -1.5px;
         }
-
         .heading h1 span {
             color: #6ea8fe;
+            background: linear-gradient(100deg,#6ea8fe,#a6c9ff);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
-
-        .heading p {
-            color: #9da7bd;
-            font-size: 17px;
-        }
-
+        .heading p { color: var(--ct-muted); font-size: 16px; }
         .review-card {
-            background: #151d33;
-            border: 1px solid #26314d;
-            border-radius: 18px;
-            padding: 25px;
-            margin-bottom: 20px;
+            position: relative; overflow: hidden;
+            padding: 27px 30px; margin-bottom: 21px;
+            border: 1px solid var(--ct-border); border-radius: 20px;
+            background: linear-gradient(145deg,rgba(24,34,59,.96),rgba(16,24,44,.96));
+            box-shadow: 0 12px 32px rgba(0,0,0,.16);
+            animation: fadeUp .55s ease both;
+            transition: transform .25s ease,border-color .25s ease,box-shadow .25s ease;
         }
-
+        .review-card::before {
+            content: ""; position: absolute; inset: 0 auto 0 0; width: 3px;
+            background: linear-gradient(180deg,#6ea8fe,rgba(110,168,254,.08));
+            transition: width .25s ease;
+        }
+        .review-card:hover {
+            transform: translateY(-5px); border-color: rgba(125,174,255,.38);
+            box-shadow: 0 18px 42px rgba(0,0,0,.28);
+        }
+        .review-card:hover::before { width: 5px; }
         .college-name {
-            color: #6ea8fe;
-            font-size: 14px;
-            margin-bottom: 10px;
+            display: inline-flex; margin-bottom: 13px; padding: 6px 11px;
+            border: 1px solid rgba(110,168,254,.18); border-radius: 30px;
+            background: rgba(76,129,216,.10); color: #91baff;
+            font-size: 13px; font-weight: 700;
         }
-
         .review-title {
-            font-size: 22px;
-            font-weight: bold;
-            margin-bottom: 10px;
+            margin-bottom: 8px; color: #f1f5ff; font-size: 22px;
+            line-height: 1.35; overflow-wrap: anywhere;
         }
-
-        .author {
-            color: #8f99ae;
-            font-size: 14px;
-            margin-bottom: 18px;
-        }
-
+        .author { margin-bottom: 16px; color: #9ba8c0; font-size: 13px; }
         .rating {
-            color: #ffd166;
-            font-size: 18px;
-            margin-bottom: 15px;
+            display: inline-flex; margin-bottom: 15px; padding: 7px 12px;
+            border: 1px solid rgba(255,209,102,.16); border-radius: 10px;
+            background: rgba(255,209,102,.07); color: #ffd778;
+            font-size: 15px; font-weight: 800;
         }
-
         .review-text {
-            color: #c1c8d8;
-            line-height: 1.7;
+            color: #c5cee0; font-size: 15px; line-height: 1.8;
+            overflow-wrap: anywhere; white-space: pre-line;
         }
-
         .recommend {
-            display: inline-block;
-            margin-top: 18px;
-            padding: 7px 12px;
-            border-radius: 20px;
-            background: #17213b;
-            color: #7daeff;
-            font-size: 13px;
+            display: inline-block; margin-top: 20px; padding: 8px 13px;
+            border: 1px solid rgba(110,168,254,.16); border-radius: 20px;
+            background: rgba(40,75,132,.20); color: #a9caff;
+            font-size: 13px; font-weight: 600;
         }
-
         .view-college {
-            display: inline-block;
-            margin-top: 18px;
-            margin-left: 10px;
-            padding: 7px 12px;
-            border-radius: 20px;
-            background: #1d2b4c;
-            color: #7daeff;
-            text-decoration: none;
-            font-size: 13px;
+            display: inline-block; margin-top: 20px; margin-left: 7px;
+            padding: 9px 14px; border: 1px solid rgba(110,168,254,.22);
+            border-radius: 20px; background: rgba(55,99,170,.22);
+            color: #b8d2ff; text-decoration: none; font-size: 13px;
+            font-weight: 700; transition: transform .2s ease,background .2s ease;
         }
-
+        .view-college:hover {
+            transform: translateX(3px); background: rgba(65,117,200,.34); color: #fff;
+        }
         .empty {
-            text-align: center;
-            padding: 60px 20px;
-            background: #151d33;
-            border: 1px solid #26314d;
-            border-radius: 18px;
-            color: #9da7bd;
+            text-align: center; padding: 70px 25px;
+            border: 1px solid var(--ct-border); border-radius: 20px;
+            background: linear-gradient(145deg,rgba(24,34,59,.92),rgba(16,24,44,.92));
+            color: var(--ct-muted); animation: fadeUp .6s ease both;
         }
-
+        .empty h2 { color: #edf3ff; font-size: 25px; }
+        .empty p { margin-top: 10px; line-height: 1.7; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(17px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
         @media(max-width:700px) {
-
-            nav {
-                padding: 0 5%;
-            }
-
-            .nav-links {
-                gap: 10px;
-            }
-
-            .nav-links a {
-                font-size: 12px;
-            }
-
-            .heading h1 {
-                font-size: 34px;
-            }
-
+            nav { position: relative; flex-direction: column; justify-content: center; gap: 13px; padding: 15px 5%; }
+            .nav-links { justify-content: center; gap: 12px 17px; }
+            .nav-links a { font-size: 12px; }
+            .nav-links button { padding: 7px 11px; font-size: 12px; }
+            .container { width: min(100% - 34px,1000px); padding: 38px 0 60px; }
+            .heading { margin: 30px 0 32px; }
+            .heading p { font-size: 14px; }
+            .review-card { padding: 22px 19px; border-radius: 16px; }
+            .review-title { font-size: 19px; }
+            .review-text { font-size: 14px; }
+            .recommend,.view-college { font-size: 12px; }
+            .view-college { margin-left: 0; }
         }
-
+        @media(max-width:380px) {
+            .nav-links { gap: 10px 12px; }
+            .logo { font-size: 22px; }
+            .recommend,.view-college { display: table; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after {
+                scroll-behavior: auto !important; animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+            }
+        }
     </style>
-
 </head>
-
-
 <body>
-
-
 <nav>
-
-    <a href="/" class="logo">
-        CollegeTruth 🎓
-    </a>
-
+    <a href="/" class="logo">CollegeTruth 🎓</a>
     <div class="nav-links">
-
-        <a href="/">
-            Home
-        </a>
-
-        <a href="/colleges">
-            Explore Colleges
-        </a>
-
-        <a href="/reviews">
-            Reviews
-        </a>
-
-        <a href="/dashboard">
-            Dashboard
-        </a>
-
+        <a href="/">Home</a>
+        <a href="/colleges">Explore Colleges</a>
+        <a href="/reviews">Reviews</a>
+        <a href="/dashboard">Dashboard</a>
         <form method="POST" action="{{ url_for('logout') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button type="submit">Logout</button>
-</form>
-
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">Logout</button>
+        </form>
     </div>
-
 </nav>
 
-
 <div class="container">
-
-
-    <a href="/" class="back">
-        ← Back to Home
-    </a>
-
+    <a href="/" class="back">← Back to Home</a>
 
     <div class="heading">
-
-        <h1>
-            Student <span>Reviews</span>
-        </h1>
-
-        <p>
-            Real experiences from students.
-        </p>
-
+        <h1>Student <span>Reviews</span></h1>
+        <p>Real experiences from students.</p>
     </div>
 
-
     {% if reviews %}
-
-
         {% for review in reviews %}
-
-
             <div class="review-card">
+                <div class="college-name">🏫 {{ review['college_name'] }}</div>
+                <div class="review-title">{{ review['title'] }}</div>
+                <div class="author">👤 {{ review['anonymous_name'] }}</div>
+                <div class="rating">⭐ {{ review['overall'] }}/5</div>
+                <div class="review-text">{{ review['review_text'] }}</div>
 
-
-                <div class="college-name">
-
-                    🏫 {{ review[2] }}
-
-                </div>
-
-
-                <div class="review-title">
-
-                    {{ review[3] }}
-
-                </div>
-
-
-                <div class="author">
-
-                    👤 {{ review[4] }}
-
-                </div>
-
-
-                <div class="rating">
-
-                    ⭐ {{ review[5] }}/5
-
-                </div>
-
-
-                <div class="review-text">
-
-                    {{ review[6] }}
-
-                </div>
-
-
-                {% if review[7] == 1 %}
-
-                    <div class="recommend">
-
-                        👍 Recommends this college
-
-                    </div>
-
+                {% if review['recommend'] == 1 %}
+                    <div class="recommend">👍 Recommends this college</div>
                 {% else %}
-
-                    <div class="recommend">
-
-                        👎 Does not recommend this college
-
-                    </div>
-
+                    <div class="recommend">👎 Does not recommend this college</div>
                 {% endif %}
 
-
-                <a
-                    href="/college/{{ review[1] }}"
-                    class="view-college"
-                >
-
-                    View College →
-
-                </a>
-
-
+                <a href="{{ url_for('college_profile', college_id=review['college_id']) }}"
+                   class="view-college">View College →</a>
             </div>
-
-
         {% endfor %}
-
-
     {% else %}
-
-
         <div class="empty">
-
-            <h2>
-                No reviews yet
-            </h2>
-
-            <p style="margin-top:10px;">
-
-                Be the first student to share your experience.
-
-            </p>
-
+            <h2>No reviews yet</h2>
+            <p>Be the first student to share your experience.</p>
         </div>
-
-
     {% endif %}
-
-
 </div>
-
-
 </body>
-
 </html>

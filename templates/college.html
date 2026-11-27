@@ -514,6 +514,528 @@
         font-size: 29px;
     }
 }
+
+        /* PHASE 2 — COLLEGE PROFILE VISUAL REFRESH */
+        :root {
+            color-scheme: dark;
+            --ct-bg: #080d1b;
+            --ct-panel: rgba(18, 28, 49, .92);
+            --ct-panel-soft: rgba(15, 24, 43, .92);
+            --ct-border: rgba(148, 163, 184, .16);
+            --ct-blue: #70aaff;
+            --ct-cyan: #65d6e8;
+            --ct-muted: #a5b1c7;
+            --ct-shadow: 0 22px 65px rgba(0, 0, 0, .25);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #f8fafc;
+            background:
+                radial-gradient(ellipse at 12% 0%, rgba(57, 120, 237, .17), transparent 34rem),
+                radial-gradient(ellipse at 92% 24%, rgba(45, 190, 205, .09), transparent 32rem),
+                var(--ct-bg);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.65;
+        }
+
+        .container {
+            width: min(100% - 36px, 1120px);
+            max-width: 1120px;
+            padding: 42px 0 80px;
+        }
+
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 14px;
+            border: 1px solid var(--ct-border);
+            border-radius: 999px;
+            color: #b9d5ff;
+            background: rgba(255, 255, 255, .035);
+            transition: .22s ease;
+        }
+
+        .back:hover {
+            color: white;
+            background: rgba(104, 165, 255, .12);
+            transform: translateX(-3px);
+        }
+
+        .college-header,
+        .rating-summary,
+        .review-box,
+        .media-section,
+        .review-card,
+        .empty,
+        .login-message {
+            border: 1px solid var(--ct-border);
+            border-radius: 22px;
+            background: linear-gradient(145deg, rgba(22, 33, 57, .97), rgba(13, 22, 40, .97));
+            box-shadow: var(--ct-shadow);
+        }
+
+        .college-header {
+            position: relative;
+            overflow: hidden;
+            margin-top: 28px;
+            padding: clamp(26px, 5vw, 52px);
+        }
+
+        .college-header::before {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 150px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--ct-blue), var(--ct-cyan), transparent);
+            content: "";
+        }
+
+        .college-header::after {
+            position: absolute;
+            top: -100px;
+            right: -90px;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: rgba(57, 120, 237, .08);
+            filter: blur(4px);
+            content: "";
+            pointer-events: none;
+        }
+
+        .icon {
+            display: grid;
+            width: 72px;
+            height: 72px;
+            place-items: center;
+            border: 1px solid rgba(104, 165, 255, .25);
+            border-radius: 21px;
+            background: linear-gradient(145deg, rgba(57, 120, 237, .22), rgba(101, 214, 232, .09));
+            font-size: 36px;
+        }
+
+        h1 {
+            position: relative;
+            z-index: 1;
+            margin: 18px 0 8px;
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 850;
+            letter-spacing: -1.7px;
+            line-height: 1.15;
+        }
+
+        .location {
+            color: #8ebcff;
+            font-size: 15px;
+            font-weight: 650;
+        }
+
+        .description {
+            max-width: 820px;
+            margin-top: 22px;
+            color: var(--ct-muted);
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+        .college-rating {
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            margin-top: 25px;
+        }
+
+        .rating {
+            padding: 7px 12px;
+            border: 1px solid rgba(244, 201, 107, .24);
+            border-radius: 999px;
+            color: #ffd979;
+            background: rgba(244, 201, 107, .08);
+        }
+
+        .review-count { color: var(--ct-muted); }
+
+        .recommendation {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 12px;
+            padding: 9px 13px;
+            border: 1px solid rgba(66, 211, 146, .18);
+            border-radius: 10px;
+            color: #8ce6bb;
+            background: rgba(66, 211, 146, .07);
+            font-size: 13px;
+        }
+
+        .rating-summary {
+            grid-template-columns: minmax(190px, 240px) 1fr;
+            gap: 25px;
+            margin-top: 24px;
+            padding: clamp(20px, 3vw, 30px);
+        }
+
+        .overall-rating,
+        .rating-row,
+        .rating-item,
+        .rating-box {
+            border: 1px solid rgba(148, 163, 184, .10);
+            background: rgba(5, 11, 24, .42);
+        }
+
+        .overall-rating {
+            border-radius: 17px;
+            padding: 25px 18px;
+        }
+
+        .overall-number {
+            color: #83b7ff;
+            font-size: 58px;
+            font-weight: 850;
+            letter-spacing: -2px;
+        }
+
+        .stars { color: #ffd166; }
+        .overall-rating p { color: #eef4ff; }
+        .overall-rating small { color: #94a3b8; }
+
+        .rating-row {
+            min-height: 45px;
+            border-radius: 11px;
+            padding: 10px 14px;
+            transition: border-color .2s ease, transform .2s ease;
+        }
+
+        .rating-row:hover {
+            transform: translateX(3px);
+            border-color: rgba(104, 165, 255, .3);
+        }
+
+        .rating-row span { color: #c5d0e2; }
+        .rating-row strong { color: #8ebcff; }
+
+        .rating-summary .recommendation {
+            display: block;
+            margin-top: 8px;
+            background: rgba(66, 211, 146, .07);
+        }
+
+        .duplicate-message {
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .15);
+        }
+
+        .review-box {
+            margin-top: 25px;
+            padding: clamp(22px, 4vw, 38px);
+        }
+
+        .review-box h2,
+        .reviews-section h2,
+        .media-section h2 {
+            color: #f5f8ff;
+            font-size: clamp(23px, 3vw, 30px);
+            font-weight: 800;
+            letter-spacing: -.6px;
+        }
+
+        .subtitle,
+        .media-help { color: var(--ct-muted); }
+
+        label {
+            color: #e5edf9;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        textarea,
+        select,
+        .media-upload-form input {
+            border: 1px solid rgba(148, 163, 184, .22);
+            border-radius: 11px;
+            background: rgba(5, 11, 24, .62);
+            color: #f8fafc;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus,
+        .media-upload-form input:focus {
+            border-color: #68a5ff;
+            box-shadow: 0 0 0 3px rgba(104, 165, 255, .12);
+        }
+
+        textarea { line-height: 1.7; }
+
+        .ratings { gap: 13px; }
+
+        .rating-item {
+            border-radius: 14px;
+            padding: 17px;
+        }
+
+        .star-rating { gap: 7px; }
+
+        .star-rating button {
+            color: #526079;
+            font-size: 34px;
+            line-height: 1;
+            transition: color .15s ease, transform .15s ease, text-shadow .15s ease;
+        }
+
+        .star-rating button.active {
+            color: #ffc83d;
+            text-shadow: 0 0 14px rgba(255, 200, 61, .22);
+        }
+
+        .star-rating button:hover {
+            color: #ffe08a;
+            transform: translateY(-3px) scale(1.12);
+        }
+
+        .rating-value-text { color: #ffd166; }
+
+        .submit-btn,
+        .media-upload-form button {
+            border-radius: 12px;
+            background: linear-gradient(115deg, #3978ed, #2865d6 65%, #237eae);
+            box-shadow: 0 10px 25px rgba(57, 120, 237, .18);
+            transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+        }
+
+        .submit-btn:hover,
+        .media-upload-form button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 14px 30px rgba(57, 120, 237, .28);
+        }
+
+        .login-message {
+            margin-top: 25px;
+            padding: 22px;
+            color: var(--ct-muted);
+        }
+
+        .login-message a { color: #8ebcff; font-weight: 700; }
+
+        .media-section {
+            margin-top: 25px;
+            padding: clamp(20px, 3vw, 30px);
+        }
+
+        .media-grid { gap: 18px; }
+
+        .media-card {
+            border: 1px solid var(--ct-border);
+            border-radius: 15px;
+            background: rgba(5, 11, 24, .55);
+            transition: transform .25s ease, border-color .25s ease;
+        }
+
+        .media-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(104, 165, 255, .35);
+        }
+
+        .media-card img,
+        .media-card video { height: 205px; }
+
+        .media-info { color: #c5d0e2; }
+
+        .reviews-section { margin-top: 42px; }
+
+        .reviews-section h2 {
+            margin-bottom: 22px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--ct-border);
+        }
+
+        .review-card {
+            margin-bottom: 18px;
+            padding: clamp(20px, 3vw, 28px);
+            transition: transform .25s ease, border-color .25s ease;
+        }
+
+        .review-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(104, 165, 255, .3);
+        }
+
+        .review-title {
+            color: #f4f7ff;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .review-author {
+            color: #8ebcff;
+            font-weight: 600;
+        }
+
+        .review-text {
+            color: #c5d0e2;
+            line-height: 1.85;
+            overflow-wrap: anywhere;
+        }
+
+        .review-actions {
+            border-bottom-color: var(--ct-border);
+        }
+
+        .edit-btn,
+        .delete-btn {
+            border-radius: 9px;
+            transition: transform .18s ease, filter .18s ease;
+        }
+
+        .edit-btn:hover,
+        .delete-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.15);
+        }
+
+        .rating-grid {
+            grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+            gap: 10px;
+        }
+
+        .rating-box {
+            border-radius: 11px;
+            padding: 12px 9px;
+        }
+
+        .rating-box strong { color: #8ebcff; }
+
+        .recommend {
+            color: #8ce6bb;
+            font-weight: 650;
+        }
+
+        .empty {
+            padding: 30px;
+            color: var(--ct-muted);
+        }
+
+        @keyframes profileFadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .college-header,
+        .rating-summary,
+        .review-box,
+        .media-section,
+        .reviews-section {
+            animation: profileFadeUp .55s ease both;
+        }
+
+        .rating-summary { animation-delay: .07s; }
+        .review-box { animation-delay: .12s; }
+        .media-section { animation-delay: .16s; }
+        .reviews-section { animation-delay: .20s; }
+
+        @media (max-width: 700px) {
+            .container { width: min(100% - 30px, 1120px); padding: 28px 0 55px; }
+            .college-header { margin-top: 22px; }
+            .rating-summary { grid-template-columns: 1fr; }
+            .category-ratings { gap: 8px; }
+            .rating-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .review-box { padding: 22px 18px; }
+            .media-card img, .media-card video { height: 185px; }
+        }
+
+        @media (max-width: 420px) {
+            .college-rating { align-items: flex-start; flex-direction: column; }
+            .star-rating button { font-size: 29px; }
+            .rating-grid { gap: 8px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+
+        /* Final responsive and accessibility refinements */
+        .back:focus-visible,
+        .edit-btn:focus-visible,
+        .delete-btn:focus-visible,
+        .submit-btn:focus-visible,
+        .media-upload-form button:focus-visible,
+        .media-delete-btn:focus-visible,
+        .star-rating button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        select:focus-visible {
+            outline: 2px solid #8ebcff;
+            outline-offset: 3px;
+        }
+
+        .review-box,
+        .media-section,
+        .college-header,
+        .rating-summary,
+        .review-card {
+            scroll-margin-top: 24px;
+        }
+
+        .media-upload-form input[type="file"] {
+            min-width: 0;
+            max-width: 100%;
+            color: #c5d0e2;
+        }
+
+        .media-upload-form input[type="file"]::file-selector-button {
+            margin-right: 10px;
+            padding: 9px 12px;
+            border: 1px solid rgba(148, 163, 184, .2);
+            border-radius: 8px;
+            background: rgba(104, 165, 255, .12);
+            color: #dbeafe;
+            cursor: pointer;
+        }
+
+        .media-notice {
+            border: 1px solid rgba(104, 165, 255, .22);
+            line-height: 1.6;
+        }
+
+        .review-text,
+        .description,
+        .media-caption {
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 520px) {
+            .college-header,
+            .rating-summary,
+            .review-box,
+            .media-section,
+            .review-card {
+                border-radius: 17px;
+            }
+
+            .rating-row {
+                gap: 12px;
+            }
+
+            .rating-row span {
+                min-width: 0;
+            }
+
+            .star-rating {
+                flex-wrap: wrap;
+            }
+        }
+
     </style>
 
 </head>

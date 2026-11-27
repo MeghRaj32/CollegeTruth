@@ -1,274 +1,423 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="#080d1b">
     <title>Manage Reviews - CollegeTruth</title>
 
     <style>
-        * {
-            box-sizing: border-box;
+        :root {
+            color-scheme: dark;
+            --bg: #080d1b;
+            --surface: #111a2d;
+            --surface-2: #17233a;
+            --border: rgba(148, 163, 184, .16);
+            --text: #edf3ff;
+            --muted: #91a0b8;
+            --primary: #7c8cff;
+            --primary-strong: #596cf0;
+            --green: #34d399;
+            --red: #fb7185;
+            --shadow: 0 18px 45px rgba(0, 0, 0, .22);
         }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            color: #222;
+            min-height: 100vh;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 12% 0%, rgba(89, 108, 240, .16), transparent 30rem),
+                radial-gradient(circle at 90% 18%, rgba(52, 211, 153, .07), transparent 25rem),
+                var(--bg);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
 
+        a, button { -webkit-tap-highlight-color: transparent; }
+
         .navbar {
-            background: #111827;
-            padding: 16px 35px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            padding: 15px clamp(18px, 4vw, 58px);
+            border-bottom: 1px solid var(--border);
+            background: rgba(8, 13, 27, .86);
+            backdrop-filter: blur(18px);
         }
 
         .logo {
-            color: white;
-            font-size: 24px;
-            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
             text-decoration: none;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -.7px;
+            white-space: nowrap;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 11px;
+            color: white;
+            background: linear-gradient(135deg, #8794ff, #5868e9);
+            box-shadow: 0 7px 20px rgba(89, 108, 240, .3);
+            font-size: 17px;
         }
 
         .nav-links {
             display: flex;
-            gap: 20px;
             align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
-        .nav-links a {
-            color: white;
+        .nav-links > a {
+            padding: 9px 11px;
+            border-radius: 9px;
+            color: #b8c4d9;
             text-decoration: none;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background .2s ease, color .2s ease, transform .2s ease;
         }
 
-        .nav-links a:hover {
-            color: #60a5fa;
+        .nav-links > a:hover {
+            color: white;
+            background: rgba(255, 255, 255, .07);
+            transform: translateY(-1px);
         }
 
-        .admin-link {
-            color: #fbbf24 !important;
-            font-weight: bold;
+        .nav-links .admin-link {
+            color: #ffd36a;
+            background: rgba(251, 191, 36, .09);
+        }
+
+        .logout-form { margin: 0 0 0 4px; }
+
+        .logout-button {
+            padding: 9px 13px;
+            border: 1px solid rgba(251, 113, 133, .25);
+            border-radius: 9px;
+            color: #ffc1cb;
+            background: rgba(251, 113, 133, .12);
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s ease;
+        }
+
+        .logout-button:hover {
+            background: rgba(251, 113, 133, .22);
+            transform: translateY(-1px);
         }
 
         .container {
-            width: 92%;
-            max-width: 1200px;
-            margin: 35px auto;
+            width: min(1120px, calc(100% - 40px));
+            margin: 42px auto 70px;
+            animation: pageIn .5s ease both;
         }
 
-        .header {
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
             display: flex;
+            align-items: flex-end;
             justify-content: space-between;
-            align-items: center;
             gap: 20px;
-            margin-bottom: 25px;
+            margin-bottom: 27px;
+        }
+
+        .eyebrow {
+            margin: 0 0 9px;
+            color: #9caaff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
 
         h1 {
-            margin: 0;
-            font-size: 30px;
+            margin: 0 0 9px;
+            color: #f7f9ff;
+            font-size: clamp(29px, 4vw, 38px);
+            letter-spacing: -1.2px;
         }
 
         .subtitle {
-            color: #6b7280;
-            margin-top: 10px;
-            line-height: 1.5;
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .back-btn {
-            background: #374151;
-            color: white;
-            padding: 10px 18px;
-            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: #dce6f8;
+            background: rgba(255, 255, 255, .045);
             text-decoration: none;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 700;
             white-space: nowrap;
+            transition: .2s ease;
         }
 
         .back-btn:hover {
-            background: #1f2937;
+            border-color: rgba(124, 140, 255, .45);
+            background: rgba(124, 140, 255, .12);
+            transform: translateY(-2px);
+        }
+
+        .review-list {
+            display: grid;
+            gap: 18px;
         }
 
         .review-card {
-            background: white;
-            border-radius: 10px;
-            padding: 25px;
-            margin-bottom: 25px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: linear-gradient(145deg, rgba(23, 35, 58, .96), rgba(15, 24, 42, .98));
+            box-shadow: var(--shadow);
+            transition: transform .23s ease, border-color .23s ease, box-shadow .23s ease;
+            animation: cardIn .45s ease both;
+        }
+
+        .review-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(124, 140, 255, .34);
+            box-shadow: 0 22px 48px rgba(0, 0, 0, .28);
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .review-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            gap: 15px;
-            border-bottom: 1px solid #e5e7eb;
-            padding-bottom: 15px;
+            gap: 16px;
+            padding-bottom: 17px;
             margin-bottom: 18px;
+            border-bottom: 1px solid var(--border);
         }
 
         .college-name {
-            font-size: 21px;
-            font-weight: bold;
-            color: #111827;
+            color: #f0f4ff;
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1.4;
         }
 
         .review-title {
-            margin-top: 8px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #2563eb;
+            margin-top: 7px;
+            color: #aab5ff;
+            font-size: 16px;
+            font-weight: 750;
             overflow-wrap: anywhere;
         }
 
         .review-meta {
-            color: #6b7280;
-            font-size: 13px;
-            margin-top: 10px;
-            line-height: 1.7;
+            margin-top: 9px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
         }
 
+        .review-meta strong { color: #dce5f5; }
+
         .review-id {
-            background: #eef2ff;
-            color: #3730a3;
             padding: 7px 10px;
-            border-radius: 5px;
-            font-size: 13px;
+            border: 1px solid rgba(124, 140, 255, .2);
+            border-radius: 8px;
+            color: #c5ccff;
+            background: rgba(124, 140, 255, .1);
+            font-size: 11px;
+            font-weight: 800;
             white-space: nowrap;
         }
 
         .review-text {
-            line-height: 1.7;
-            color: #374151;
             margin-bottom: 20px;
+            color: #c3cde0;
+            font-size: 13px;
+            line-height: 1.8;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
         }
 
         .ratings-title {
-            font-size: 17px;
-            font-weight: bold;
             margin-bottom: 12px;
+            color: #e7edfa;
+            font-size: 14px;
+            font-weight: 800;
         }
 
         .ratings {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 17px;
         }
 
         .rating-box {
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
-            padding: 12px;
-            border-radius: 7px;
+            padding: 12px 13px;
+            border: 1px solid rgba(148, 163, 184, .13);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, .035);
         }
 
         .rating-label {
             display: block;
-            font-size: 13px;
-            color: #6b7280;
             margin-bottom: 5px;
+            color: #91a0b8;
+            font-size: 11px;
+            font-weight: 600;
         }
 
         .rating-value {
-            font-size: 18px;
-            font-weight: bold;
-            color: #111827;
+            color: #f3f6ff;
+            font-size: 17px;
+            font-weight: 800;
         }
 
         .recommend {
             margin-top: 10px;
-            padding: 12px;
-            background: #f0fdf4;
-            border-radius: 7px;
-            color: #166534;
-            font-weight: bold;
+            padding: 11px 13px;
+            border: 1px solid rgba(52, 211, 153, .2);
+            border-radius: 10px;
+            color: #6ee7b7;
+            background: rgba(52, 211, 153, .09);
+            font-size: 12px;
+            font-weight: 750;
         }
 
         .not-recommended {
-            background: #fef2f2;
-            color: #991b1b;
+            border-color: rgba(251, 113, 133, .2);
+            color: #fda4af;
+            background: rgba(251, 113, 133, .09);
         }
 
         .actions {
-            margin-top: 20px;
-            padding-top: 18px;
-            border-top: 1px solid #e5e7eb;
             display: flex;
             justify-content: flex-end;
+            margin-top: 19px;
+            padding-top: 17px;
+            border-top: 1px solid var(--border);
         }
 
         .delete-btn {
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border: 1px solid rgba(251, 113, 133, .25);
+            border-radius: 9px;
+            color: #ffc1cb;
+            background: rgba(251, 113, 133, .12);
             cursor: pointer;
-            font-size: 14px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 750;
+            transition: .2s ease;
         }
 
         .delete-btn:hover {
-            background: #b91c1c;
+            border-color: rgba(251, 113, 133, .5);
+            color: white;
+            background: #be3450;
+            transform: translateY(-1px);
         }
 
         .empty {
-            background: white;
-            padding: 50px 20px;
+            padding: 55px 20px;
+            border: 1px dashed rgba(148, 163, 184, .25);
+            border-radius: 18px;
+            color: var(--muted);
+            background: rgba(17, 26, 45, .8);
             text-align: center;
-            border-radius: 10px;
-            color: #6b7280;
         }
 
-        @media (max-width: 800px) {
-            .navbar {
-                padding: 15px;
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            .nav-links {
-                gap: 12px;
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-
-            .container {
-                width: 95%;
-            }
-
-            .ratings {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
+        .empty-icon {
+            display: grid;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: rgba(124, 140, 255, .1);
+            font-size: 26px;
         }
 
-        @media (max-width: 500px) {
-            .ratings {
-                grid-template-columns: 1fr;
-            }
+        .empty h2 {
+            margin: 0 0 7px;
+            color: #e5ebf8;
+            font-size: 18px;
+        }
 
-            .review-header {
-                flex-direction: column;
-            }
+        .empty p { margin: 0; font-size: 13px; }
 
-            .review-card {
-                padding: 18px;
-            }
+        a:focus-visible, button:focus-visible {
+            outline: 3px solid rgba(101, 214, 232, .8);
+            outline-offset: 3px;
+        }
 
-            h1 {
-                font-size: 25px;
+        @media (max-width: 850px) {
+            .navbar { align-items: flex-start; flex-direction: column; gap: 12px; }
+            .nav-links { justify-content: flex-start; }
+            .page-header { align-items: flex-start; flex-direction: column; }
+        }
+
+        @media (max-width: 650px) {
+            .container { width: calc(100% - 28px); margin-top: 29px; }
+            .ratings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .review-card { padding: 19px; }
+            .back-btn { width: 100%; }
+        }
+
+        @media (max-width: 430px) {
+            .navbar { padding: 13px 18px; }
+            .nav-links { gap: 4px; }
+            .nav-links > a { padding: 8px 9px; font-size: 12px; }
+            .logout-button { padding: 8px 10px; font-size: 12px; }
+            .review-header { flex-direction: column; }
+            .review-id { align-self: flex-start; }
+            .ratings { gap: 8px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
             }
         }
     </style>
@@ -276,271 +425,132 @@
 
 <body>
 
-    <!-- NAVIGATION -->
-    <nav class="navbar">
+<nav class="navbar">
+    <a href="{{ url_for('home') }}" class="logo">
+        <span class="brand-mark">C</span>
+        <span>CollegeTruth</span>
+    </a>
 
-        <a href="{{ url_for('home') }}" class="logo">
-            CollegeTruth 🎓
-        </a>
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('colleges_page') }}">Explore Colleges</a>
+        <a href="{{ url_for('reviews_page') }}">Reviews</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('admin_dashboard') }}" class="admin-link">🛡️ Admin</a>
 
-        <div class="nav-links">
+        <form class="logout-form" method="POST" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="logout-button">Logout</button>
+        </form>
+    </div>
+</nav>
 
-            <a href="{{ url_for('home') }}">Home</a>
-
-            <a href="{{ url_for('colleges_page') }}">
-                Explore Colleges
-            </a>
-
-            <a href="{{ url_for('reviews_page') }}">
-                Reviews
-            </a>
-
-            <a href="{{ url_for('dashboard') }}">
-                Dashboard
-            </a>
-
-            <a href="{{ url_for('admin_dashboard') }}"
-               class="admin-link">
-                🛡️ Admin
-            </a>
-
-            <form method="POST" action="{{ url_for('logout') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button type="submit">Logout</button>
-</form>
-                Logout
-            </a>
-
-        </div>
-    </nav>
-
-
-    <!-- MAIN CONTENT -->
-    <main class="container">
-
-        <div class="header">
-
-            <div>
-                <h1>Manage Reviews</h1>
-
-                <p class="subtitle">
-                    Review and manage student reviews submitted on CollegeTruth.
-                </p>
-            </div>
-
-            <a href="{{ url_for('admin_dashboard') }}"
-               class="back-btn">
-                ← Back to Admin
-            </a>
-
+<main class="container">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Administration</p>
+            <h1>Manage Reviews</h1>
+            <p class="subtitle">Review and manage student reviews submitted on CollegeTruth.</p>
         </div>
 
+        <a href="{{ url_for('admin_dashboard') }}" class="back-btn">← Back to Admin</a>
+    </header>
 
-        {% if reviews %}
-
+    {% if reviews %}
+        <section class="review-list">
             {% for review in reviews %}
-
                 <article class="review-card">
-
-                    <!-- REVIEW HEADER -->
                     <div class="review-header">
-
                         <div>
-
-                            <div class="college-name">
-                                {{ review['name'] }}
-                            </div>
-
-                            <div class="review-title">
-                                {{ review['title'] }}
-                            </div>
+                            <div class="college-name">{{ review['name'] }}</div>
+                            <div class="review-title">{{ review['title'] }}</div>
 
                             <div class="review-meta">
-
-                                Reviewer:
-                                <strong>
-                                    {{ review['anonymous_name'] }}
-                                </strong>
-
-                                <br>
-
+                                Reviewer: <strong>{{ review['anonymous_name'] }}</strong><br>
                                 Posted:
                                 {% if review['created_at'] %}
                                     {{ review['created_at'].strftime('%d %b %Y, %I:%M %p') }}
                                 {% else %}
                                     Date unavailable
                                 {% endif %}
-
                             </div>
-
                         </div>
 
-                        <div class="review-id">
-                            Review #{{ review['id'] }}
-                        </div>
-
+                        <div class="review-id">Review #{{ review['id'] }}</div>
                     </div>
 
+                    <div class="review-text">{{ review['review_text'] }}</div>
 
-                    <!-- REVIEW TEXT -->
-                    <div class="review-text">
-                        {{ review['review_text'] }}
-                    </div>
-
-
-                    <!-- RATINGS -->
-                    <div class="ratings-title">
-                        Ratings
-                    </div>
-
+                    <div class="ratings-title">Ratings</div>
                     <div class="ratings">
-
                         <div class="rating-box">
-                            <span class="rating-label">
-                                Teaching
-                            </span>
-
-                            <span class="rating-value">
-                                {{ review['teaching'] }}/5
-                            </span>
+                            <span class="rating-label">Teaching</span>
+                            <span class="rating-value">{{ review['teaching'] }}/5</span>
                         </div>
 
-
                         <div class="rating-box">
-                            <span class="rating-label">
-                                Placements
-                            </span>
-
-                            <span class="rating-value">
-                                {{ review['placements'] }}/5
-                            </span>
+                            <span class="rating-label">Placements</span>
+                            <span class="rating-value">{{ review['placements'] }}/5</span>
                         </div>
 
-
                         <div class="rating-box">
-                            <span class="rating-label">
-                                Infrastructure
-                            </span>
-
-                            <span class="rating-value">
-                                {{ review['infrastructure'] }}/5
-                            </span>
+                            <span class="rating-label">Infrastructure</span>
+                            <span class="rating-value">{{ review['infrastructure'] }}/5</span>
                         </div>
 
-
                         <div class="rating-box">
-                            <span class="rating-label">
-                                Faculty
-                            </span>
-
-                            <span class="rating-value">
-                                {{ review['faculty'] }}/5
-                            </span>
+                            <span class="rating-label">Faculty</span>
+                            <span class="rating-value">{{ review['faculty'] }}/5</span>
                         </div>
 
-
                         <div class="rating-box">
-                            <span class="rating-label">
-                                Campus Life
-                            </span>
-
-                            <span class="rating-value">
-                                {{ review['campus_life'] }}/5
-                            </span>
+                            <span class="rating-label">Campus Life</span>
+                            <span class="rating-value">{{ review['campus_life'] }}/5</span>
                         </div>
 
-
                         <div class="rating-box">
-                            <span class="rating-label">
-                                Hostel
-                            </span>
-
-                            <span class="rating-value">
-                                {{ review['hostel'] }}/5
-                            </span>
+                            <span class="rating-label">Hostel</span>
+                            <span class="rating-value">{{ review['hostel'] }}/5</span>
                         </div>
 
-
                         <div class="rating-box">
-                            <span class="rating-label">
-                                Canteen
-                            </span>
-
-                            <span class="rating-value">
-                                {{ review['canteen'] }}/5
-                            </span>
+                            <span class="rating-label">Canteen</span>
+                            <span class="rating-value">{{ review['canteen'] }}/5</span>
                         </div>
 
-
                         <div class="rating-box">
-                            <span class="rating-label">
-                                Overall
-                            </span>
-
-                            <span class="rating-value">
-                                {{ review['overall'] }}/5
-                            </span>
+                            <span class="rating-label">Overall</span>
+                            <span class="rating-value">{{ review['overall'] }}/5</span>
                         </div>
-
                     </div>
 
-
-                    <!-- RECOMMENDATION -->
                     {% if review['recommend'] %}
-
-                        <div class="recommend">
-                            👍 Recommended by student
-                        </div>
-
+                        <div class="recommend">👍 Recommended by student</div>
                     {% else %}
-
-                        <div class="recommend not-recommended">
-                            👎 Not recommended by student
-                        </div>
-
+                        <div class="recommend not-recommended">👎 Not recommended by student</div>
                     {% endif %}
 
-
-                    <!-- ADMIN ACTIONS -->
                     <div class="actions">
-
                         <form
                             method="POST"
                             action="{{ url_for('admin_delete_review', review_id=review['id']) }}"
                             onsubmit="return confirm('Are you sure you want to permanently delete this review? This action cannot be undone.');"
                         >
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
-                            <button
-                                type="submit"
-                                class="delete-btn"
-                            >
-                                🗑️ Delete Review
-                            </button>
-
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="delete-btn">🗑️ Delete Review</button>
                         </form>
-
                     </div>
-
                 </article>
-
             {% endfor %}
-
-        {% else %}
-
-            <div class="empty">
-
-                <h2>No Reviews Found</h2>
-
-                <p>
-                    There are currently no reviews available to manage.
-                </p>
-
-            </div>
-
-        {% endif %}
-
-    </main>
+        </section>
+    {% else %}
+        <section class="empty">
+            <div class="empty-icon" aria-hidden="true">📝</div>
+            <h2>No Reviews Found</h2>
+            <p>There are currently no reviews available to manage.</p>
+        </section>
+    {% endif %}
+</main>
 
 </body>
 </html>

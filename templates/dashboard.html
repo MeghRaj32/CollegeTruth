@@ -324,6 +324,402 @@
             }
         }
 
+
+        /* PHASE 2 — DASHBOARD VISUAL REFRESH */
+        :root {
+            color-scheme: dark;
+            --ct-bg: #080d1b;
+            --ct-border: rgba(148, 163, 184, .16);
+            --ct-muted: #a5b1c7;
+            --ct-blue: #70aaff;
+            --ct-cyan: #65d6e8;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #f8fafc;
+            background:
+                radial-gradient(ellipse at 12% 0%, rgba(57, 120, 237, .16), transparent 34rem),
+                radial-gradient(ellipse at 92% 24%, rgba(45, 190, 205, .08), transparent 32rem),
+                var(--ct-bg);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.65;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            min-height: 72px;
+            height: auto;
+            gap: 18px;
+            padding: 13px max(5%, calc((100% - 1160px) / 2));
+            border-bottom: 1px solid var(--ct-border);
+            background: rgba(8, 13, 27, .88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--ct-blue);
+            font-size: 22px;
+            font-weight: 850;
+            letter-spacing: -.6px;
+            white-space: nowrap;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .nav-links a {
+            margin: 0;
+            padding: 9px 12px;
+            border-radius: 10px;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 650;
+            transition: .2s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a[href="/dashboard"] {
+            color: white;
+            background: rgba(104, 165, 255, .12);
+        }
+
+        .nav-links form { margin-left: 5px; }
+
+        .nav-links form button {
+            padding: 9px 13px;
+            border: 1px solid var(--ct-border);
+            border-radius: 10px;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, .045);
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 650;
+            transition: .2s ease;
+        }
+
+        .nav-links form button:hover {
+            border-color: rgba(104, 165, 255, .4);
+            background: rgba(104, 165, 255, .12);
+        }
+
+        .dashboard {
+            width: min(100% - 40px, 1120px);
+            max-width: 1120px;
+            padding: 58px 0 85px;
+        }
+
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 28px;
+            padding: clamp(28px, 5vw, 48px);
+            border: 1px solid var(--ct-border);
+            border-radius: 24px;
+            background: linear-gradient(120deg, rgba(22, 39, 69, .96), rgba(15, 28, 49, .94));
+            box-shadow: 0 22px 60px rgba(0, 0, 0, .22);
+            animation: dashboardEnter .55s ease both;
+        }
+
+        .welcome::after {
+            position: absolute;
+            top: -105px;
+            right: -65px;
+            width: 280px;
+            height: 280px;
+            border: 1px solid rgba(104, 165, 255, .12);
+            border-radius: 50%;
+            box-shadow: 0 0 0 28px rgba(104, 165, 255, .035), 0 0 0 58px rgba(104, 165, 255, .025);
+            content: "";
+            pointer-events: none;
+        }
+
+        .small-title {
+            color: #8ebcff;
+            font-size: 11px;
+            letter-spacing: 2.2px;
+        }
+
+        .welcome h1 {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 12px;
+            font-size: clamp(32px, 5vw, 46px);
+            font-weight: 850;
+            letter-spacing: -1.6px;
+            line-height: 1.2;
+        }
+
+        .welcome h1 span {
+            background: linear-gradient(100deg, #79b4ff, #65d6e8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            overflow-wrap: anywhere;
+        }
+
+        .welcome p:last-child {
+            max-width: 680px;
+            color: var(--ct-muted);
+            line-height: 1.8;
+        }
+
+        .stats {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 42px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            padding: 25px;
+            border: 1px solid var(--ct-border);
+            border-radius: 18px;
+            background: linear-gradient(145deg, rgba(22, 33, 57, .98), rgba(13, 22, 40, .98));
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .13);
+            transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+            animation: dashboardEnter .55s ease both;
+        }
+
+        .stat-card:nth-child(2) { animation-delay: .07s; }
+        .stat-card:nth-child(3) { animation-delay: .14s; }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(104, 165, 255, .4);
+            box-shadow: 0 20px 42px rgba(0, 0, 0, .22);
+        }
+
+        .stat-card h2 {
+            color: #83b7ff;
+            font-size: 34px;
+            font-weight: 850;
+            letter-spacing: -1px;
+        }
+
+        .stat-card p {
+            color: var(--ct-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            color: #f4f7ff;
+            font-size: 27px;
+            font-weight: 850;
+            letter-spacing: -.7px;
+        }
+
+        .section-title::after {
+            flex: 1;
+            height: 1px;
+            background: var(--ct-border);
+            content: "";
+        }
+
+        .review-card {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 17px;
+            padding: clamp(20px, 3vw, 27px);
+            border: 1px solid var(--ct-border);
+            border-radius: 19px;
+            background: linear-gradient(145deg, rgba(22, 33, 57, .98), rgba(13, 22, 40, .98));
+            box-shadow: 0 12px 32px rgba(0, 0, 0, .13);
+            transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+            animation: dashboardEnter .5s ease both;
+        }
+
+        .review-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(104, 165, 255, .38);
+            box-shadow: 0 20px 42px rgba(0, 0, 0, .22);
+        }
+
+        .college-name {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 13px;
+            color: #8ebcff;
+            font-size: 13px;
+        }
+
+        .college-name a {
+            color: #8ebcff;
+            text-decoration: none;
+        }
+
+        .college-name a:hover { color: #c6e1ff; }
+
+        .review-header {
+            align-items: flex-start;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .review-title {
+            color: #f3f7ff;
+            font-size: 19px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .rating {
+            padding: 6px 10px;
+            border: 1px solid rgba(244, 201, 107, .23);
+            border-radius: 999px;
+            color: #ffd979;
+            background: rgba(244, 201, 107, .07);
+            font-size: 13px;
+        }
+
+        .review-text {
+            color: #bdc9dc;
+            font-size: 14px;
+            line-height: 1.85;
+            overflow-wrap: anywhere;
+        }
+
+        .review-footer {
+            flex-wrap: wrap;
+            gap: 10px;
+            border-top-color: var(--ct-border);
+        }
+
+        .recommend {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .035);
+        }
+
+        .recommended { color: #8ce6bb; }
+        .not-recommended { color: #ff9aa8; }
+        .date { color: #8b98ae; }
+
+        .actions { align-items: center; }
+
+        .action-button {
+            border-radius: 9px;
+            transition: transform .2s ease, filter .2s ease;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.12);
+        }
+
+        .edit {
+            background: linear-gradient(120deg, #3978ed, #2865d6);
+        }
+
+        .delete {
+            border: 1px solid rgba(255, 123, 138, .22);
+            background: rgba(185, 56, 72, .16);
+        }
+
+        .empty {
+            padding: 58px 22px;
+            border: 1px dashed rgba(148, 163, 184, .28);
+            border-radius: 20px;
+            background: rgba(18, 28, 49, .8);
+        }
+
+        .empty h3 {
+            margin-bottom: 10px;
+            color: #f4f7ff;
+            font-size: 21px;
+        }
+
+        .empty p {
+            max-width: 520px;
+            margin: 0 auto 22px;
+            color: var(--ct-muted);
+        }
+
+        .explore-button {
+            border-radius: 10px;
+            background: linear-gradient(120deg, #3978ed, #2865d6);
+            box-shadow: 0 10px 24px rgba(57, 120, 237, .2);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .explore-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(57, 120, 237, .3);
+        }
+
+        @keyframes dashboardEnter {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 760px) {
+            nav {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 13px 5%;
+            }
+
+            .nav-links {
+                display: flex;
+                justify-content: flex-start;
+                width: 100%;
+                gap: 4px;
+            }
+
+            .nav-links a {
+                padding: 7px 9px;
+                font-size: 12px;
+            }
+
+            .nav-links form { margin-left: 0; }
+            .nav-links form button { padding: 7px 9px; font-size: 12px; }
+
+            .dashboard {
+                width: min(100% - 30px, 1120px);
+                padding: 35px 0 60px;
+            }
+
+            .stats { grid-template-columns: 1fr; gap: 12px; }
+            .stat-card { padding: 21px; }
+            .welcome { padding: 27px 22px; }
+        }
+
+        @media (max-width: 420px) {
+            .nav-links { flex-wrap: wrap; }
+            .review-footer { align-items: flex-start; flex-direction: column; }
+            .actions { flex-wrap: wrap; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
     </style>
 
 </head>
@@ -470,8 +866,8 @@
 
                         🏫
 
-                        <a href="/college/{{ review[1] }}">
-                            {{ review[2] }}
+                        <a href="/college/{{ review['college_id'] }}">
+                            {{ review['college_name'] }}
                         </a>
 
                     </div>
@@ -482,11 +878,11 @@
                     <div class="review-header">
 
                         <h3 class="review-title">
-                            {{ review[3] }}
+                            {{ review['title'] }}
                         </h3>
 
                         <span class="rating">
-                            ⭐ {{ review[4] }}/5
+                            ⭐ {{ review['overall'] }}/5
                         </span>
 
                     </div>
@@ -495,7 +891,7 @@
                     <!-- REVIEW TEXT -->
 
                     <p class="review-text">
-                        {{ review[5] }}
+                        {{ review['review_text'] }}
                     </p>
 
 
@@ -504,7 +900,7 @@
                     <div class="review-footer">
 
 
-                        {% if review[6] == 1 %}
+                        {% if review['recommend'] == 1 %}
 
                             <span class="recommend recommended">
                                 👍 Recommended
@@ -535,7 +931,7 @@
 
 
                         <a
-                            href="/review/{{ review[0] }}/edit"
+                            href="/review/{{ review['review_id'] }}/edit"
                             class="action-button edit"
                         >
                             ✏️ Edit Review
@@ -543,7 +939,7 @@
 
 
                         <form
-                            action="/review/{{ review[0] }}/delete"
+                            action="/review/{{ review['review_id'] }}/delete"
                             method="POST"
                             onsubmit="return confirm('Are you sure you want to delete this review?');"
                         >

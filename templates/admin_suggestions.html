@@ -1,372 +1,530 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="#080d1b">
     <title>College Suggestions | CollegeTruth</title>
 
     <style>
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            color-scheme: dark;
+            --bg: #080d1b;
+            --surface: #111a2d;
+            --surface-2: #17233a;
+            --border: rgba(148, 163, 184, .16);
+            --text: #edf3ff;
+            --muted: #91a0b8;
+            --primary: #7c8cff;
+            --green: #34d399;
+            --amber: #fbbf24;
+            --red: #fb7185;
+            --shadow: 0 18px 45px rgba(0, 0, 0, .22);
         }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f6fb;
-            color: #1f2937;
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 12% 0%, rgba(89, 108, 240, .16), transparent 30rem),
+                radial-gradient(circle at 90% 18%, rgba(52, 211, 153, .07), transparent 25rem),
+                var(--bg);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
 
+        a, button, input { -webkit-tap-highlight-color: transparent; }
+
         .navbar {
-            background: #111827;
-            color: white;
-            padding: 18px 6%;
+            position: sticky;
+            top: 0;
+            z-index: 20;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 20px;
+            padding: 15px clamp(18px, 4vw, 58px);
+            border-bottom: 1px solid var(--border);
+            background: rgba(8, 13, 27, .86);
+            backdrop-filter: blur(18px);
         }
 
         .brand {
-            color: white;
-            font-size: 22px;
-            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
             text-decoration: none;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -.6px;
+            white-space: nowrap;
         }
 
-        .navbar a.back {
+        .brand-mark {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 11px;
             color: white;
+            background: linear-gradient(135deg, #8794ff, #5868e9);
+            box-shadow: 0 7px 20px rgba(89, 108, 240, .3);
+            font-size: 17px;
+        }
+
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: #cbd7eb;
+            background: rgba(255, 255, 255, .045);
             text-decoration: none;
+            font-size: 13px;
+            font-weight: 650;
+            transition: .2s ease;
+        }
+
+        .back:hover {
+            border-color: rgba(124, 140, 255, .45);
+            color: white;
+            background: rgba(124, 140, 255, .12);
+            transform: translateY(-1px);
         }
 
         .container {
-            width: 90%;
-            max-width: 1200px;
-            margin: 40px auto;
+            width: min(1120px, calc(100% - 40px));
+            margin: 42px auto 70px;
+            animation: pageIn .5s ease both;
         }
 
-        .heading {
-            margin-bottom: 25px;
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .heading h1 {
-            font-size: 30px;
-            margin-bottom: 8px;
+        .heading { margin-bottom: 24px; }
+
+        .eyebrow {
+            margin: 0 0 9px;
+            color: #9caaff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
 
-        .heading p {
-            color: #6b7280;
+        h1 {
+            margin: 0 0 9px;
+            color: #f7f9ff;
+            font-size: clamp(29px, 4vw, 38px);
+            letter-spacing: -1.2px;
+        }
+
+        .heading p:last-child {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .stats {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 23px;
+            padding: 20px 22px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(23, 35, 58, .96), rgba(15, 24, 42, .98));
+            box-shadow: var(--shadow);
+        }
+
+        .stats-icon {
+            display: grid;
+            flex: 0 0 46px;
+            width: 46px;
+            height: 46px;
+            place-items: center;
+            border-radius: 14px;
+            color: #fcd477;
+            background: rgba(251, 191, 36, .12);
+            font-size: 21px;
         }
 
         .stats strong {
-            font-size: 26px;
-            color: #2563eb;
+            display: block;
+            color: #f7f9ff;
+            font-size: 27px;
+            font-weight: 850;
+            line-height: 1.1;
+        }
+
+        .stats p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
         }
 
         .message {
-            padding: 14px 18px;
-            border-radius: 8px;
             margin-bottom: 20px;
+            padding: 13px 16px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            font-size: 13px;
+            line-height: 1.6;
         }
 
         .success {
-            background: #dcfce7;
-            color: #166534;
+            border-color: rgba(52, 211, 153, .22);
+            color: #6ee7b7;
+            background: rgba(52, 211, 153, .1);
         }
 
         .error {
-            background: #fee2e2;
-            color: #991b1b;
+            border-color: rgba(251, 113, 133, .22);
+            color: #fda4af;
+            background: rgba(251, 113, 133, .1);
         }
 
         .info {
-            background: #dbeafe;
-            color: #1e40af;
+            border-color: rgba(96, 165, 250, .22);
+            color: #93c5fd;
+            background: rgba(96, 165, 250, .1);
+        }
+
+        .suggestion-list {
+            display: grid;
+            gap: 17px;
         }
 
         .suggestion-card {
-            background: white;
-            border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 22px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-            border-left: 5px solid #2563eb;
+            padding: 23px;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background: linear-gradient(145deg, rgba(23, 35, 58, .96), rgba(15, 24, 42, .98));
+            box-shadow: var(--shadow);
+            transition: transform .23s ease, border-color .23s ease, box-shadow .23s ease;
+            animation: cardIn .45s ease both;
+        }
+
+        .suggestion-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(124, 140, 255, .34);
+            box-shadow: 0 22px 48px rgba(0, 0, 0, .28);
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .card-header {
             display: flex;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
+            margin-bottom: 17px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
         }
 
         .card-header h2 {
-            font-size: 21px;
+            margin: 0;
+            color: #f0f4ff;
+            font-size: 19px;
+            font-weight: 800;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
         }
 
         .status {
-            padding: 7px 13px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
             text-transform: uppercase;
-            height: fit-content;
+            white-space: nowrap;
+        }
+
+        .status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
         }
 
         .pending {
-            background: #fef3c7;
-            color: #92400e;
+            border-color: rgba(251, 191, 36, .2);
+            color: #fcd477;
+            background: rgba(251, 191, 36, .1);
         }
 
         .approved {
-            background: #dcfce7;
-            color: #166534;
+            border-color: rgba(52, 211, 153, .2);
+            color: #6ee7b7;
+            background: rgba(52, 211, 153, .1);
         }
 
         .rejected {
-            background: #fee2e2;
-            color: #991b1b;
+            border-color: rgba(251, 113, 133, .2);
+            color: #fda4af;
+            background: rgba(251, 113, 133, .1);
         }
 
         .details {
-            line-height: 1.8;
-            color: #4b5563;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px 18px;
+            color: #aab7cd;
+            font-size: 12px;
+            line-height: 1.7;
         }
 
-        .details strong {
-            color: #111827;
+        .details p { margin: 0; overflow-wrap: anywhere; }
+        .details strong { color: #e0e8f7; font-weight: 700; }
+        .details a { color: #9db4ff; text-decoration: none; overflow-wrap: anywhere; }
+        .details a:hover { color: white; text-decoration: underline; }
+
+        .reason, .admin-notes {
+            margin-top: 17px;
+            padding: 15px 16px;
+            border: 1px solid rgba(148, 163, 184, .12);
+            border-radius: 11px;
+            color: #b9c6da;
+            background: rgba(255, 255, 255, .035);
+            font-size: 12px;
+            line-height: 1.75;
+            overflow-wrap: anywhere;
         }
 
-        .details a {
-            color: #2563eb;
-            word-break: break-all;
+        .reason strong, .admin-notes strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #e7edfa;
+            font-size: 12px;
         }
 
-        .reason {
-            background: #f9fafb;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-            line-height: 1.6;
-        }
+        .reason p, .admin-notes p { margin: 0; }
+        .admin-notes p + p { margin-top: 9px; }
 
         .actions {
             display: flex;
-            gap: 12px;
+            align-items: flex-start;
+            gap: 11px;
             flex-wrap: wrap;
-            margin-top: 20px;
+            margin-top: 19px;
+            padding-top: 17px;
+            border-top: 1px solid var(--border);
         }
 
         .actions form {
             display: flex;
+            align-items: center;
             gap: 8px;
             flex-wrap: wrap;
+            margin: 0;
         }
 
         .actions input {
-            padding: 10px;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
+            min-width: min(250px, 100%);
+            padding: 10px 12px;
+            border: 1px solid rgba(148, 163, 184, .22);
+            border-radius: 9px;
+            outline: none;
+            color: var(--text);
+            background: rgba(5, 10, 22, .55);
+            font: inherit;
+            font-size: 12px;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .actions input::placeholder { color: #77869f; }
+
+        .actions input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 140, 255, .13);
         }
 
         button {
-            border: none;
-            padding: 10px 18px;
-            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 14px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            color: white;
             cursor: pointer;
-            font-weight: bold;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 750;
+            transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
         }
 
         .approve-btn {
-            background: #16a34a;
-            color: white;
+            border-color: rgba(52, 211, 153, .2);
+            background: #16865f;
+            box-shadow: 0 7px 18px rgba(22, 134, 95, .15);
         }
 
         .reject-btn {
-            background: #dc2626;
-            color: white;
-        }
-
-        .approve-btn:hover {
-            background: #15803d;
-        }
-
-        .reject-btn:hover {
-            background: #b91c1c;
-        }
-
-        .admin-notes {
-            margin-top: 15px;
-            background: #f3f4f6;
-            padding: 13px;
-            border-radius: 7px;
+            border-color: rgba(251, 113, 133, .2);
+            background: #b83b55;
+            box-shadow: 0 7px 18px rgba(184, 59, 85, .13);
         }
 
         .empty {
+            padding: 55px 20px;
+            border: 1px dashed rgba(148, 163, 184, .25);
+            border-radius: 17px;
+            color: var(--muted);
+            background: rgba(17, 26, 45, .8);
             text-align: center;
-            padding: 50px;
-            background: white;
-            border-radius: 12px;
-            color: #6b7280;
         }
 
-        @media(max-width: 600px) {
-
-            .container {
-                width: 94%;
-            }
-
-            .suggestion-card {
-                padding: 18px;
-            }
-
-            .heading h1 {
-                font-size: 24px;
-            }
-
+        .empty-icon {
+            display: grid;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: rgba(124, 140, 255, .1);
+            font-size: 26px;
         }
 
+        .empty h2 {
+            margin: 0 0 7px;
+            color: #e5ebf8;
+            font-size: 18px;
+        }
+
+        .empty p { margin: 0; font-size: 13px; }
+
+        a:focus-visible, button:focus-visible, input:focus-visible {
+            outline: 3px solid rgba(101, 214, 232, .8);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 700px) {
+            .navbar { align-items: flex-start; }
+            .container { width: calc(100% - 28px); margin-top: 29px; }
+            .suggestion-card { padding: 19px; }
+        }
+
+        @media (max-width: 520px) {
+            .navbar { padding: 13px 18px; }
+            .brand { font-size: 19px; }
+            .back { padding: 8px 10px; font-size: 11px; }
+            .details { grid-template-columns: 1fr; gap: 7px; }
+            .card-header { flex-direction: column; }
+            .actions, .actions form { width: 100%; }
+            .actions form { align-items: stretch; }
+            .actions input { flex: 1 1 100%; width: 100%; }
+            .actions button { flex: 1; }
+            .stats { padding: 17px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-    <nav class="navbar">
+<nav class="navbar">
+    <a href="{{ url_for('admin_dashboard') }}" class="brand">
+        <span class="brand-mark">C</span>
+        <span>CollegeTruth Admin</span>
+    </a>
 
-        <a href="{{ url_for('admin_dashboard') }}" class="brand">
-            CollegeTruth Admin
-        </a>
+    <a href="{{ url_for('admin_dashboard') }}" class="back">← Back to Dashboard</a>
+</nav>
 
-        <a href="{{ url_for('admin_dashboard') }}" class="back">
-            ← Back to Dashboard
-        </a>
+<main class="container">
+    <header class="heading">
+        <p class="eyebrow">Administration</p>
+        <h1>College Suggestions</h1>
+        <p>Review college suggestions submitted by students.</p>
+    </header>
 
-    </nav>
-
-
-    <main class="container">
-
-        <div class="heading">
-
-            <h1>College Suggestions</h1>
-
-            <p>
-                Review college suggestions submitted by students.
-            </p>
-
-        </div>
-
-
-        <div class="stats">
-
+    <section class="stats" aria-label="Pending suggestions">
+        <div class="stats-icon" aria-hidden="true">⏳</div>
+        <div>
             <strong>{{ pending_count }}</strong>
-
             <p>Pending Suggestions</p>
-
         </div>
+    </section>
 
+    {% if message %}
+        <div class="message {{ message_type }}">
+            {{ message }}
+        </div>
+    {% endif %}
 
-        {% if message %}
-
-            <div class="message {{ message_type }}">
-                {{ message }}
-            </div>
-
-        {% endif %}
-
-
-        {% if suggestions %}
-
+    {% if suggestions %}
+        <section class="suggestion-list">
             {% for suggestion in suggestions %}
-
-                <div class="suggestion-card">
-
+                <article class="suggestion-card">
                     <div class="card-header">
-
-                        <h2>
-                            {{ suggestion['college_name'] }}
-                        </h2>
-
+                        <h2>{{ suggestion['college_name'] }}</h2>
                         <span class="status {{ suggestion['status'] }}">
                             {{ suggestion['status'] }}
                         </span>
-
                     </div>
 
-
                     <div class="details">
-
-                        <p>
-                            <strong>Suggestion ID:</strong>
-                            #{{ suggestion['id'] }}
-                        </p>
-
-                        <p>
-                            <strong>City:</strong>
-                            {{ suggestion['city'] }}
-                        </p>
-
-                        <p>
-                            <strong>State:</strong>
-                            {{ suggestion['state'] }}
-                        </p>
-
-                        <p>
-                            <strong>Submitted By (User ID):</strong>
-                            {{ suggestion['submitted_by'] or 'Guest' }}
-                        </p>
-
-                        <p>
-                            <strong>Submitted On:</strong>
-                            {{ suggestion['created_at'] }}
-                        </p>
+                        <p><strong>Suggestion ID:</strong> #{{ suggestion['id'] }}</p>
+                        <p><strong>City:</strong> {{ suggestion['city'] }}</p>
+                        <p><strong>State:</strong> {{ suggestion['state'] }}</p>
+                        <p><strong>Submitted By (User ID):</strong> {{ suggestion['submitted_by'] or 'Guest' }}</p>
+                        <p><strong>Submitted On:</strong> {{ suggestion['created_at'] }}</p>
 
                         {% if suggestion['official_website'] %}
-
                             <p>
                                 <strong>Official Website:</strong>
-
                                 <a href="{{ suggestion['official_website'] }}"
                                    target="_blank"
                                    rel="noopener noreferrer">
-
                                     {{ suggestion['official_website'] }}
-
                                 </a>
                             </p>
-
                         {% endif %}
-
                     </div>
-
 
                     <div class="reason">
-
                         <strong>Reason for Suggestion</strong>
-
-                        <p>
-                            {{ suggestion['reason'] }}
-                        </p>
-
+                        <p>{{ suggestion['reason'] }}</p>
                     </div>
 
-
                     {% if suggestion['status'] == 'pending' %}
-
                         <div class="actions">
-
                             <form
                                 method="POST"
                                 action="{{ url_for(
@@ -377,17 +535,11 @@
                                     'Are you sure you want to approve this college?'
                                 );"
                             >
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
-                                <button
-                                    type="submit"
-                                    class="approve-btn"
-                                >
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button type="submit" class="approve-btn">
                                     ✓ Approve College
                                 </button>
-
                             </form>
-
 
                             <form
                                 method="POST"
@@ -399,63 +551,38 @@
                                     'Are you sure you want to reject this suggestion?'
                                 );"
                             >
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                 <input
                                     type="text"
                                     name="admin_notes"
                                     placeholder="Reason for rejection"
                                 >
-
-                                <button
-                                    type="submit"
-                                    class="reject-btn"
-                                >
+                                <button type="submit" class="reject-btn">
                                     ✕ Reject
                                 </button>
-
                             </form>
-
                         </div>
-
                     {% else %}
-
                         <div class="admin-notes">
-
                             <strong>Admin Notes:</strong>
-
-                            <p>
-                                {{ suggestion['admin_notes'] or 'No notes provided.' }}
-                            </p>
-
+                            <p>{{ suggestion['admin_notes'] or 'No notes provided.' }}</p>
                             <p>
                                 <strong>Reviewed On:</strong>
                                 {{ suggestion['reviewed_at'] or 'Not available' }}
                             </p>
-
                         </div>
-
                     {% endif %}
-
-                </div>
-
+                </article>
             {% endfor %}
-
-        {% else %}
-
-            <div class="empty">
-
-                <h2>No Suggestions Yet</h2>
-
-                <p>
-                    Student college suggestions will appear here.
-                </p>
-
-            </div>
-
-        {% endif %}
-
-    </main>
+        </section>
+    {% else %}
+        <section class="empty">
+            <div class="empty-icon" aria-hidden="true">🏫</div>
+            <h2>No Suggestions Yet</h2>
+            <p>Student college suggestions will appear here.</p>
+        </section>
+    {% endif %}
+</main>
 
 </body>
 </html>

@@ -3,202 +3,454 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d1b">
+    <script>document.documentElement.classList.add("js-enabled");</script>
     <title>CollegeTruth — Know Before You Join</title>
 
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #0b1020;
-            color: #fff;
+        :root {
+            --bg: #080d1b;
+            --surface: #10182b;
+            --surface-2: #151f36;
+            --border: rgba(148, 163, 184, .16);
+            --text: #f8fafc;
+            --muted: #a5b1c7;
+            --blue: #68a5ff;
+            --blue-strong: #3978ed;
+            --cyan: #65d6e8;
+            --green: #42d392;
+            --gold: #f4c96b;
+            --radius: 22px;
+            --shadow: 0 24px 70px rgba(0, 0, 0, .28);
         }
 
-        /* NAVIGATION */
-        nav {
-            min-height: 70px;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 15% 0%, rgba(45, 105, 210, .13), transparent 34rem),
+                radial-gradient(ellipse at 90% 25%, rgba(33, 179, 194, .07), transparent 30rem),
+                var(--bg);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.6;
+        }
+
+        a { color: inherit; }
+        button, input { font: inherit; }
+
+        .site-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 24px;
-            padding: 14px 8%;
-            border-bottom: 1px solid #20283d;
-            background: #0b1020;
+            min-height: 76px;
+            padding: 14px max(5%, calc((100% - 1240px) / 2));
+            border-bottom: 1px solid var(--border);
+            background: rgba(8, 13, 27, .82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
         }
 
-        .logo {
-            color: #6ea8fe;
-            font-size: 25px;
-            font-weight: bold;
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
             text-decoration: none;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -.7px;
             white-space: nowrap;
         }
+
+        .brand-mark {
+            display: grid;
+            width: 39px;
+            height: 39px;
+            place-items: center;
+            border: 1px solid rgba(104, 165, 255, .35);
+            border-radius: 13px;
+            background: linear-gradient(145deg, rgba(57, 120, 237, .28), rgba(101, 214, 232, .12));
+            box-shadow: 0 7px 24px rgba(57, 120, 237, .15);
+            font-size: 19px;
+        }
+
+        .brand span:last-child { color: var(--blue); }
 
         .nav-links {
             display: flex;
             align-items: center;
             justify-content: flex-end;
             flex-wrap: wrap;
-            gap: 22px;
+            gap: 7px;
         }
 
-        .nav-links a {
-            color: #d7dbea;
-            text-decoration: none;
-            font-size: 14px;
-            transition: color .2s ease;
-        }
-
-        .nav-links a:hover { color: #6ea8fe; }
-        .nav-links .admin-link { color: #fbbf24; font-weight: bold; }
-        .nav-links .suggest-nav {
-            color: #93c5fd;
-            border: 1px solid rgba(110,168,254,.35);
+        .nav-links > a {
             padding: 9px 12px;
-            border-radius: 9px;
+            border-radius: 10px;
+            color: #c4cee0;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: color .2s ease, background .2s ease, transform .2s ease;
         }
 
-        /* HERO */
+        .nav-links > a:hover {
+            color: #fff;
+            background: rgba(104, 165, 255, .11);
+            transform: translateY(-1px);
+        }
+
+        .nav-links .admin-link { color: var(--gold); }
+
+        .nav-links .suggest-nav {
+            color: #b8d5ff;
+            border: 1px solid rgba(104, 165, 255, .3);
+            background: rgba(57, 120, 237, .09);
+        }
+
+        .nav-links .nav-cta {
+            color: #fff;
+            background: var(--blue-strong);
+            box-shadow: 0 8px 22px rgba(57, 120, 237, .22);
+        }
+
+        .nav-links .nav-cta:hover { background: #2867d7; }
+
+        .logout-form { display: inline-flex; }
+
+        .logout-button {
+            padding: 9px 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: #dbe5f5;
+            background: rgba(255, 255, 255, .04);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s ease;
+        }
+
+        .logout-button:hover {
+            border-color: rgba(248, 113, 113, .45);
+            color: #fecaca;
+            background: rgba(248, 113, 113, .08);
+        }
+
         .hero {
+            position: relative;
+            isolation: isolate;
+            display: grid;
             min-height: 650px;
+            place-items: center;
+            padding: 100px 22px 86px;
+            text-align: center;
+        }
+
+        .hero::before, .hero::after {
+            position: absolute;
+            z-index: -1;
+            width: 330px;
+            height: 330px;
+            border-radius: 50%;
+            content: "";
+            filter: blur(90px);
+            opacity: .2;
+            pointer-events: none;
+        }
+
+        .hero::before { top: 5%; left: 8%; background: #2563eb; }
+        .hero::after { right: 7%; bottom: 2%; background: #0891b2; opacity: .13; }
+
+        .hero-content {
+            width: min(100%, 900px);
+            animation: heroEnter .85s cubic-bezier(.2, .75, .25, 1) both;
+        }
+
+        @keyframes heroEnter {
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-actions {
             display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .hero-action {
+            display: inline-flex;
+            min-height: 44px;
             align-items: center;
             justify-content: center;
-            text-align: center;
-            padding: 65px 20px;
-            background:
-                radial-gradient(ellipse at 50% 15%, rgba(45,91,170,.18), transparent 55%),
-                #0b1020;
+            gap: 8px;
+            padding: 10px 17px;
+            border: 1px solid rgba(148, 163, 184, .24);
+            border-radius: 11px;
+            color: #dceaff;
+            background: rgba(255, 255, 255, .045);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: transform .2s ease, border-color .2s ease, background .2s ease;
         }
 
-        .hero-content { max-width: 850px; width: 100%; }
+        .hero-action:hover {
+            transform: translateY(-2px);
+            border-color: rgba(104, 165, 255, .55);
+            background: rgba(57, 120, 237, .13);
+        }
 
-        .badge {
-            display: inline-block;
-            padding: 9px 16px;
-            border-radius: 30px;
-            background: #17213b;
-            color: #7db0ff;
+        .hero-action.primary {
+            border-color: transparent;
+            color: #fff;
+            background: linear-gradient(135deg, #3978ed, #2865d6);
+            box-shadow: 0 9px 24px rgba(57, 120, 237, .2);
+        }
+
+        .hero-action.primary:hover {
+            background: linear-gradient(135deg, #4a88f5, #3472e5);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
             margin-bottom: 25px;
-            font-size: 14px;
+            padding: 8px 15px;
+            border: 1px solid rgba(104, 165, 255, .25);
+            border-radius: 999px;
+            color: #b8d5ff;
+            background: rgba(57, 120, 237, .1);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .4px;
+        }
+
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 12px rgba(66, 211, 146, .8);
         }
 
         h1 {
-            font-size: clamp(42px, 6vw, 66px);
-            line-height: 1.1;
-            margin-bottom: 25px;
-            letter-spacing: -1.5px;
+            margin-bottom: 23px;
+            font-size: clamp(43px, 7vw, 76px);
+            font-weight: 850;
+            line-height: 1.06;
+            letter-spacing: -3.5px;
         }
 
-        h1 span { color: #6ea8fe; }
+        h1 .gradient-text {
+            color: var(--blue);
+            background: linear-gradient(100deg, #79b4ff 5%, #65d6e8 95%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
 
         .hero-description {
-            color: #aeb6cc;
-            font-size: 19px;
-            line-height: 1.7;
-            margin: 0 auto 35px;
-            max-width: 760px;
+            max-width: 690px;
+            margin: 0 auto 34px;
+            color: var(--muted);
+            font-size: clamp(15px, 2vw, 18px);
+            line-height: 1.85;
         }
 
-        /* SEARCH */
         .search-box {
-            background: #fff;
-            padding: 8px;
-            border-radius: 15px;
             display: flex;
-            max-width: 650px;
-            margin: auto;
-            box-shadow: 0 15px 45px rgba(0,0,0,.22);
+            width: min(100%, 650px);
+            gap: 8px;
+            margin: 0 auto;
+            padding: 7px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, .3);
         }
 
         .search-box input {
             flex: 1;
             min-width: 0;
-            border: none;
-            outline: none;
-            padding: 15px;
-            font-size: 16px;
-            border-radius: 10px;
-            color: #111827;
+            padding: 13px 15px;
+            border: 0;
+            outline: 0;
+            border-radius: 11px;
+            color: #172033;
+            background: transparent;
+            font-size: 15px;
         }
+
+        .search-box input::placeholder { color: #8792a5; }
 
         .search-box button {
-            border: none;
-            background: #3978e8;
+            min-width: 112px;
+            padding: 0 22px;
+            border: 0;
+            border-radius: 11px;
             color: #fff;
-            padding: 0 25px;
-            border-radius: 10px;
-            font-size: 16px;
+            background: linear-gradient(135deg, #3978ed, #2865d6);
             cursor: pointer;
+            font-size: 14px;
+            font-weight: 750;
+            transition: transform .2s ease, box-shadow .2s ease;
         }
 
-        .search-box button:hover { background: #2867d7; }
+        .search-box button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(57, 120, 237, .35);
+        }
 
-        /* STATS */
+        .hero-note {
+            margin-top: 14px;
+            color: #7f8da6;
+            font-size: 12px;
+        }
+
         .stats {
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
-            gap: 70px;
-            margin-top: 60px;
+            gap: clamp(28px, 7vw, 82px);
+            margin-top: 58px;
         }
 
-        .stat h2 { color: #6ea8fe; font-size: 30px; }
-        .stat p { color: #aeb6cc; font-size: 14px; margin-top: 5px; }
-
-        /* COLLEGES */
-        .colleges {
-            padding: 80px 8%;
-            background: #0f1528;
+        .stat {
+            min-width: 115px;
+            padding: 12px 16px;
+            border: 1px solid transparent;
+            border-radius: 15px;
+            transition: transform .22s ease, border-color .22s ease, background .22s ease;
         }
 
-        .section-heading { text-align: center; margin-bottom: 45px; }
-        .small-title {
-            color: #6ea8fe;
-            font-size: 13px;
-            font-weight: bold;
-            letter-spacing: 2px;
+        .stat:hover {
+            transform: translateY(-4px);
+            border-color: rgba(104, 165, 255, .18);
+            background: rgba(255, 255, 255, .035);
+        }
+
+        .stat h2 {
+            color: #eaf2ff;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .stat p {
+            margin-top: 3px;
+            color: #8997af;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .3px;
+        }
+
+        .section {
+            padding: 88px 22px;
+        }
+
+        .section-inner {
+            width: min(100%, 1160px);
+            margin: 0 auto;
+        }
+
+        .colleges-section {
+            border-top: 1px solid rgba(148, 163, 184, .08);
+            border-bottom: 1px solid rgba(148, 163, 184, .08);
+            background: linear-gradient(180deg, rgba(16, 24, 43, .88), rgba(12, 19, 35, .72));
+        }
+
+        .section-heading {
+            max-width: 680px;
+            margin: 0 auto 43px;
+            text-align: center;
+        }
+
+        .section-kicker {
             margin-bottom: 10px;
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2.4px;
         }
 
-        .section-heading h2 { font-size: 38px; margin-bottom: 12px; }
-        .section-heading p { color: #9da7bd; }
+        .section-heading h2 {
+            margin-bottom: 11px;
+            font-size: clamp(29px, 4vw, 40px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+        }
+
+        .section-heading p:last-child {
+            color: var(--muted);
+            font-size: 15px;
+        }
 
         .college-grid {
-            max-width: 1100px;
-            margin: auto;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 25px;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+            gap: 22px;
         }
 
         .college-card {
-            background: #151d33;
-            border: 1px solid #26314d;
-            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
             padding: 25px;
-            transition: .3s ease;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: linear-gradient(145deg, rgba(22, 33, 57, .98), rgba(15, 24, 43, .98));
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .12);
+            transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+        }
+
+        .college-card::before {
+            position: absolute;
+            top: 0;
+            left: 25px;
+            width: 55px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--blue), transparent);
+            content: "";
+            opacity: .8;
         }
 
         .college-card:hover {
-            transform: translateY(-5px);
-            border-color: #3978e8;
-            box-shadow: 0 15px 35px rgba(0,0,0,.25);
+            transform: translateY(-6px);
+            border-color: rgba(104, 165, 255, .42);
+            box-shadow: 0 22px 45px rgba(0, 0, 0, .25);
+        }
+
+        .college-card:nth-child(2) { transition-delay: .05s; }
+        .college-card:nth-child(3) { transition-delay: .1s; }
+        .college-card:nth-child(4) { transition-delay: .15s; }
+
+        a:focus-visible, button:focus-visible, input:focus-visible {
+            outline: 3px solid rgba(101, 214, 232, .8);
+            outline-offset: 3px;
         }
 
         .college-icon {
-            width: 55px;
-            height: 55px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #1d2b4c;
-            border-radius: 14px;
-            font-size: 25px;
-            margin-bottom: 20px;
+            display: grid;
+            width: 52px;
+            height: 52px;
+            margin-bottom: 19px;
+            place-items: center;
+            border: 1px solid rgba(104, 165, 255, .2);
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(57, 120, 237, .2), rgba(101, 214, 232, .08));
+            font-size: 24px;
         }
-
-        .college-info h3 { font-size: 21px; margin-bottom: 8px; }
 
         .college-title-row {
             display: flex;
@@ -208,380 +460,453 @@
             margin-bottom: 8px;
         }
 
-        .college-title-row h3 { margin-bottom: 0; }
+        .college-title-row h3 {
+            color: #f3f7ff;
+            font-size: 18px;
+            font-weight: 750;
+            line-height: 1.35;
+        }
 
         .location {
-            color: #7daeff;
-            font-size: 14px;
-            margin-bottom: 15px;
+            margin-bottom: 13px;
+            color: #8ebcff;
+            font-size: 12px;
+            font-weight: 600;
         }
 
         .description {
-            color: #9da7bd;
-            line-height: 1.5;
-            font-size: 14px;
-            min-height: 65px;
+            min-height: 66px;
+            color: #9eabc1;
+            font-size: 13px;
+            line-height: 1.7;
         }
 
         .college-card a { text-decoration: none; }
 
-        .college-card button {
-            margin-top: 18px;
+        .college-card .view-button {
+            display: flex;
             width: 100%;
-            padding: 11px;
-            border: none;
-            border-radius: 9px;
-            background: #3978e8;
-            color: #fff;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            padding: 11px 14px;
+            border: 1px solid rgba(104, 165, 255, .25);
+            border-radius: 11px;
+            color: #dceaff;
+            background: rgba(57, 120, 237, .13);
             cursor: pointer;
-            font-weight: bold;
+            font-size: 13px;
+            font-weight: 750;
+            transition: .2s ease;
         }
 
-        .college-card button:hover { background: #2867d7; }
+        .college-card .view-button:hover {
+            border-color: var(--blue);
+            color: #fff;
+            background: var(--blue-strong);
+        }
 
-        /* COLLEGE VERIFICATION BADGES */
         .verification-badge {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 5px 9px;
+            padding: 4px 8px;
             border-radius: 999px;
-            font-size: 11px;
-            line-height: 1.2;
-            font-weight: 700;
+            font-size: 10px;
+            line-height: 1.3;
+            font-weight: 750;
             white-space: nowrap;
         }
 
         .verified-badge {
-            color: #9cc5ff;
-            background: rgba(57,120,232,.16);
-            border: 1px solid rgba(110,168,254,.55);
+            border: 1px solid rgba(66, 211, 146, .28);
+            color: #8ce6bb;
+            background: rgba(66, 211, 146, .1);
         }
 
         .verified-check {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 15px;
-            height: 15px;
+            display: inline-grid;
+            width: 14px;
+            height: 14px;
+            place-items: center;
             border-radius: 50%;
-            background: #3978e8;
-            color: #fff;
-            font-size: 10px;
+            color: #062d1c;
+            background: var(--green);
+            font-size: 9px;
             font-weight: 900;
         }
 
         .pending-badge {
-            color: #f4d58b;
-            background: rgba(245,183,49,.12);
-            border: 1px solid rgba(245,183,49,.4);
+            border: 1px solid rgba(244, 201, 107, .3);
+            color: #f5d995;
+            background: rgba(244, 201, 107, .09);
         }
 
         .verification-level {
             display: block;
-            margin-top: 7px;
-            color: #7f8ca8;
-            font-size: 11px;
+            margin: -1px 0 8px;
+            color: #7f91ac;
+            font-size: 10px;
         }
 
-        /* PREMIUM SUGGESTION BANNER */
-        .suggest-college-wrapper {
-            max-width: 1150px;
-            margin: 75px auto;
-            padding: 0 25px;
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 45px 20px;
+            border: 1px dashed rgba(148, 163, 184, .25);
+            border-radius: 18px;
+            color: var(--muted);
+            text-align: center;
         }
 
-        .suggest-college-card {
+        .suggest-section { padding-top: 78px; padding-bottom: 90px; }
+
+        .suggest-card {
             position: relative;
+            isolation: isolate;
             overflow: hidden;
             display: flex;
             align-items: center;
-            gap: 35px;
-            padding: 55px 60px;
-            border-radius: 24px;
-            background: linear-gradient(120deg, #151e38, #172554, #1e1b4b);
-            border: 1px solid rgba(96,165,250,.25);
-            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+            gap: 34px;
+            padding: clamp(30px, 5vw, 58px);
+            border: 1px solid rgba(104, 165, 255, .24);
+            border-radius: 27px;
+            background:
+                radial-gradient(circle at 90% 10%, rgba(57, 120, 237, .2), transparent 18rem),
+                linear-gradient(120deg, #121f3b, #17264a 58%, #172044);
+            box-shadow: var(--shadow);
+        }
+
+        .suggest-card::after {
+            position: absolute;
+            z-index: -1;
+            right: -95px;
+            bottom: -190px;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            background: rgba(101, 214, 232, .09);
+            content: "";
+            filter: blur(55px);
         }
 
         .suggest-icon {
-            flex-shrink: 0;
-            width: 115px;
-            height: 115px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 55px;
-            background: rgba(96,165,250,.12);
-            border: 1px solid rgba(147,197,253,.2);
+            display: grid;
+            flex: 0 0 100px;
+            width: 100px;
+            height: 100px;
+            place-items: center;
+            border: 1px solid rgba(147, 197, 253, .23);
             border-radius: 25px;
+            background: rgba(96, 165, 250, .12);
+            font-size: 45px;
         }
 
-        .suggest-text { position: relative; z-index: 2; max-width: 700px; }
+        .suggest-content { max-width: 720px; }
 
         .suggest-label {
             display: inline-block;
-            color: #93c5fd;
-            font-size: 12px;
-            font-weight: 700;
+            margin-bottom: 11px;
+            color: #8fc5ff;
+            font-size: 10px;
+            font-weight: 800;
             letter-spacing: 2px;
-            margin-bottom: 15px;
         }
 
-        .suggest-text h2 {
-            color: #fff;
-            font-size: 34px;
-            line-height: 1.3;
-            margin: 0 0 15px;
+        .suggest-content h2 {
+            margin-bottom: 12px;
+            font-size: clamp(26px, 4vw, 36px);
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -1px;
         }
 
-        .suggest-text h2 span { color: #60a5fa; }
+        .suggest-content h2 span { color: #79b4ff; }
 
-        .suggest-text p {
-            color: #cbd5e1;
-            font-size: 15px;
+        .suggest-content p {
+            max-width: 650px;
+            margin-bottom: 23px;
+            color: #bdcbe0;
+            font-size: 14px;
             line-height: 1.8;
-            margin-bottom: 25px;
         }
 
         .suggest-button {
             display: inline-flex;
             align-items: center;
-            gap: 15px;
-            padding: 14px 23px;
-            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            gap: 14px;
+            padding: 13px 19px;
+            border-radius: 11px;
             color: #fff;
+            background: linear-gradient(135deg, #3978ed, #585fe5);
             text-decoration: none;
-            font-size: 15px;
-            font-weight: 700;
-            border-radius: 10px;
-            transition: .3s ease;
+            font-size: 13px;
+            font-weight: 750;
+            box-shadow: 0 9px 25px rgba(57, 120, 237, .2);
+            transition: transform .2s ease, box-shadow .2s ease;
         }
-
-        .suggest-button span { font-size: 20px; transition: .3s ease; }
 
         .suggest-button:hover {
             transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(59,130,246,.3);
+            box-shadow: 0 14px 30px rgba(57, 120, 237, .3);
         }
 
-        .suggest-button:hover span { transform: translateX(5px); }
+        .suggest-button span { font-size: 18px; transition: transform .2s ease; }
+        .suggest-button:hover span { transform: translateX(4px); }
 
-        .suggest-decoration {
-            position: absolute;
-            width: 350px;
-            height: 350px;
-            border-radius: 50%;
-            background: rgba(59,130,246,.10);
-            filter: blur(65px);
-            right: -100px;
-            bottom: -180px;
-            pointer-events: none;
-        }
-
-        /* FOOTER */
         footer {
-            padding: 25px 8%;
+            padding: 25px 20px;
+            border-top: 1px solid var(--border);
+            color: #78869e;
+            background: rgba(6, 10, 21, .55);
             text-align: center;
-            color: #7f8ca8;
-            border-top: 1px solid #20283d;
-            font-size: 13px;
+            font-size: 12px;
         }
 
-        /* RESPONSIVE */
-        @media (max-width: 800px) {
-            nav { padding: 15px 5%; align-items: flex-start; flex-direction: column; }
-            .nav-links { justify-content: flex-start; gap: 14px; }
-            .suggest-college-card { padding: 40px 30px; }
+        /* Content stays visible by default; hide it for reveal animation only when JS is active. */
+        .reveal {
+            opacity: 1;
+            transform: none;
         }
 
-        @media (max-width: 700px) {
-            .hero { min-height: auto; padding: 75px 20px; }
-            .hero-description { font-size: 16px; }
-            .stats { gap: 25px; margin-top: 40px; }
-            .colleges { padding: 60px 5%; }
-            .section-heading h2 { font-size: 30px; }
-            .suggest-college-card {
-                flex-direction: column;
-                align-items: flex-start;
-                padding: 35px 25px;
-                gap: 25px;
-            }
-            .suggest-text h2 { font-size: 27px; }
-            .suggest-icon { width: 85px; height: 85px; font-size: 40px; }
+        .js-enabled .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity .65s ease, transform .65s ease;
         }
 
-        @media (max-width: 480px) {
-            .nav-links { gap: 11px; }
-            .nav-links a { font-size: 12px; }
-            .search-box { flex-direction: column; gap: 7px; }
-            .search-box button { min-height: 45px; }
+        .js-enabled .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 900px) {
+            .site-nav { align-items: flex-start; flex-direction: column; gap: 12px; }
+            .nav-links { justify-content: flex-start; }
+        }
+
+        @media (max-width: 650px) {
+            .site-nav { padding: 13px 5%; }
+            .nav-links { gap: 4px; }
+            .nav-links > a { padding: 8px 9px; font-size: 12px; }
+            .logout-button { padding: 8px 10px; font-size: 12px; }
+            .hero { min-height: auto; padding: 78px 19px 68px; }
+            .hero-actions { gap: 9px; }
+            .hero-action { flex: 1 1 170px; }
+            h1 { letter-spacing: -2px; }
+            .stats { gap: 25px 35px; margin-top: 42px; }
+            .stat { min-width: 95px; }
+            .stat h2 { font-size: 25px; }
+            .section { padding: 65px 19px; }
+            .college-grid { gap: 16px; }
+            .suggest-card { align-items: flex-start; flex-direction: column; gap: 23px; }
+            .suggest-icon { flex-basis: 78px; width: 78px; height: 78px; border-radius: 20px; font-size: 35px; }
+        }
+
+        @media (max-width: 430px) {
+            .brand { font-size: 19px; }
+            .search-box { flex-direction: column; }
+            .search-box button { min-height: 46px; }
+            .eyebrow { font-size: 10px; }
             .stats { gap: 22px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+            .reveal { opacity: 1; transform: none; }
         }
     </style>
 </head>
 
 <body>
-
-    <!-- NAVIGATION -->
-    <nav>
-        <a href="{{ url_for('home') }}" class="logo">CollegeTruth 🎓</a>
+    <!-- NAVIGATION: Existing Flask routes and session checks are preserved. -->
+    <nav class="site-nav">
+        <a href="{{ url_for('home') }}" class="brand" aria-label="CollegeTruth home">
+            <span class="brand-mark">🎓</span>
+            <span>College<span>Truth</span></span>
+        </a>
 
         <div class="nav-links">
             <a href="{{ url_for('home') }}">Home</a>
             <a href="/colleges">Explore Colleges</a>
             <a href="/reviews">Reviews</a>
-            <a href="/dashboard">👤 Dashboard</a>
+            <a href="/dashboard">Dashboard</a>
 
             {% if session.get("is_admin") %}
                 <a href="/admin" class="admin-link">🛡️ Admin</a>
             {% endif %}
 
-            <a href="{{ url_for('suggest_college') }}" class="suggest-nav">🏫 Suggest a College</a>
+            <a href="{{ url_for('suggest_college') }}" class="suggest-nav">Suggest a College</a>
 
             {% if session.get("user_id") %}
-                <form method="POST" action="{{ url_for('logout') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button type="submit">Logout</button>
-</form>
+                <form class="logout-form" method="POST" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="logout-button" type="submit">Logout</button>
+                </form>
             {% else %}
                 <a href="/login">Login</a>
-                <a href="/register">Register</a>
+                <a href="/register" class="nav-cta">Get Started</a>
             {% endif %}
         </div>
     </nav>
 
     <!-- HERO -->
-    <section class="hero">
-        <div class="hero-content">
-            <div class="badge">🔎 Student-powered college reviews</div>
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <div class="eyebrow"><span class="eyebrow-dot"></span> A student-powered college review community</div>
 
-            <h1>
-                Know the <span>truth</span><br>
-                before you join.
-            </h1>
+                <h1>
+                    Choose your future<br>
+                    with the <span class="gradient-text">truth.</span>
+                </h1>
 
-            <p class="hero-description">
-                Real experiences. Honest reviews.
-                Discover what college life is actually like
-                from the students who live it.
-            </p>
+                <p class="hero-description">
+                    Real experiences. Honest student reviews. Discover what college life is
+                    actually like before making one of the biggest decisions of your future.
+                </p>
 
-            <form class="search-box" action="/search" method="GET">
-                <input type="text" name="q" placeholder="Search your college..." required>
-                <button type="submit">Search</button>
-            </form>
+                <form class="search-box" action="/search" method="GET">
+                    <input type="text" name="q" placeholder="Search for a college..." aria-label="Search for a college" required>
+                    <button type="submit">Search Colleges&nbsp; →</button>
+                </form>
 
-            <div class="stats">
-                <div class="stat">
-                    <h2>{{ colleges|length }}+</h2>
-                    <p>Colleges</p>
+                <div class="hero-actions">
+                    <a class="hero-action primary" href="/colleges">Explore Colleges <span aria-hidden="true">→</span></a>
+                    <a class="hero-action" href="/reviews">Read Student Reviews</a>
                 </div>
 
-                <div class="stat">
-                    <h2>{{ total_reviews }}+</h2>
-                    <p>Student Reviews</p>
-                </div>
+                <p class="hero-note">Find colleges. Read real experiences. Make informed decisions.</p>
 
-                <div class="stat">
-                    <h2>100%</h2>
-                    <p>Student Voice</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- COLLEGES -->
-    <section class="colleges" id="colleges">
-        <div class="section-heading">
-            <p class="small-title">EXPLORE</p>
-            <h2>Colleges on CollegeTruth</h2>
-            <p>See what students have to say about their college.</p>
-        </div>
-
-        <div class="college-grid">
-            {% for college in colleges %}
-                <div class="college-card">
-                    <div class="college-icon">🏫</div>
-
-                    <div class="college-info">
-                        <div class="college-title-row">
-                            <h3>{{ college['name'] }}</h3>
-                            <p style="color: yellow;">
-    Debug College ID: {{ college.get('id', 'ID MISSING') }}
-</p>
-
-                            {% set verification_status = college.get('verification_status', '')|string|trim|lower %}
-
-                            {% if verification_status == 'verified' %}
-                                <span class="verification-badge verified-badge"
-                                      title="This college has been verified by CollegeTruth">
-                                    <span class="verified-check">✓</span>
-                                    CollegeTruth Verified
-                                </span>
-                            {% elif verification_status == 'pending' %}
-                                <span class="verification-badge pending-badge">
-                                    ◷ Verification Pending
-                                </span>
-                            {% endif %}
-                        </div>
-
-                        {% if verification_status == 'verified' and college.get('verification_level') %}
-                            <span class="verification-level">
-                                Verification Level: {{ college['verification_level'] }}/3
-                            </span>
-                        {% endif %}
-
-                        <p class="location">
-                            📍 {{ college.get('city', '') }}, {{ college.get('state', '') }}
-                        </p>
-
-                        <p class="description">
-                            {{ college.get('description', '') }}
-                        </p>
-
-                        <a href="{{ url_for('college_profile', college_id=college['id']) }}">
-    <button type="button">View College</button>
-</a>
+                <div class="stats">
+                    <div class="stat">
+                        <h2>{{ colleges|length }}+</h2>
+                        <p>Colleges listed</p>
+                    </div>
+                    <div class="stat">
+                        <h2>{{ total_reviews }}+</h2>
+                        <p>Student reviews</p>
+                    </div>
+                    <div class="stat">
+                        <h2>100%</h2>
+                        <p>Student voice</p>
                     </div>
                 </div>
-            {% else %}
-                <p style="color:#9da7bd; text-align:center; grid-column:1/-1;">
-                    No colleges are available yet.
-                </p>
-            {% endfor %}
-        </div>
-    </section>
-
-    <!-- SUGGEST A COLLEGE -->
-    <section class="suggest-college-wrapper">
-        <div class="suggest-college-card">
-            <div class="suggest-icon">🏫</div>
-
-            <div class="suggest-text">
-                <span class="suggest-label">GROW WITH COLLEGETRUTH</span>
-
-                <h2>Your College Deserves <span>To Be Here.</span></h2>
-
-                <p>
-                    Can't find your college? Help students discover more
-                    opportunities. Suggest your college and become part
-                    of our growing community. Every suggestion is reviewed
-                    by our administration before it is published.
-                </p>
-
-                <a href="{{ url_for('suggest_college') }}" class="suggest-button">
-                    Suggest Your College <span>→</span>
-                </a>
             </div>
+        </section>
 
-            <div class="suggest-decoration"></div>
-        </div>
-    </section>
+        <!-- COLLEGES -->
+        <section class="section colleges-section" id="colleges">
+            <div class="section-inner">
+                <div class="section-heading reveal">
+                    <p class="section-kicker">DISCOVER & COMPARE</p>
+                    <h2>Explore colleges with confidence</h2>
+                    <p>See what students have to say. Look beyond brochures and discover real campus experiences.</p>
+                </div>
+
+                <div class="college-grid">
+                    {% for college in colleges %}
+                        <article class="college-card reveal">
+                            <div class="college-icon" aria-hidden="true">🏫</div>
+
+                            <div class="college-info">
+                                <div class="college-title-row">
+                                    <h3>{{ college['name'] }}</h3>
+
+                                    {% set verification_status = college.get('verification_status', '')|string|trim|lower %}
+
+                                    {% if verification_status == 'verified' %}
+                                        <span class="verification-badge verified-badge"
+                                              title="This college has been verified by CollegeTruth">
+                                            <span class="verified-check">✓</span>
+                                            CollegeTruth Verified
+                                        </span>
+                                    {% elif verification_status == 'pending' %}
+                                        <span class="verification-badge pending-badge">
+                                            ◷ Verification Pending
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                {% if verification_status == 'verified' and college.get('verification_level') %}
+                                    <span class="verification-level">
+                                        Verification Level: {{ college['verification_level'] }}/3
+                                    </span>
+                                {% endif %}
+
+                                <p class="location">📍 {{ college.get('city', '') }}, {{ college.get('state', '') }}</p>
+                                <p class="description">{{ college.get('description', '') }}</p>
+
+                                <a class="view-button" href="{{ url_for('college_profile', college_id=college['id']) }}">
+                                    View College <span aria-hidden="true">→</span>
+                                </a>
+                            </div>
+                        </article>
+                    {% else %}
+                        <div class="empty-state">
+                            <div style="font-size: 30px; margin-bottom: 10px;">🏫</div>
+                            <strong>No colleges listed yet</strong>
+                            <p style="margin-top: 5px;">Check back soon as our college community grows.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- SUGGEST A COLLEGE -->
+        <section class="section suggest-section">
+            <div class="section-inner">
+                <div class="suggest-card reveal">
+                    <div class="suggest-icon" aria-hidden="true">🏫</div>
+
+                    <div class="suggest-content">
+                        <span class="suggest-label">BUILD THE COMMUNITY</span>
+                        <h2>Is your college missing? <span>Let's add it.</span></h2>
+                        <p>
+                            Help more students make informed decisions. Suggest a college and
+                            become part of a growing community built on honest experiences.
+                            Every suggestion is reviewed by our administration before it is published.
+                        </p>
+                        <a href="{{ url_for('suggest_college') }}" class="suggest-button">
+                            Suggest Your College <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <footer>
         © {{ now_year if now_year is defined else "2026" }} CollegeTruth. Know Before You Join.
     </footer>
 
+    <script>
+        // Subtle reveal animation; page content remains visible if JavaScript is unavailable.
+        (function () {
+            const items = document.querySelectorAll(".reveal");
+
+            if (!("IntersectionObserver" in window) ||
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                items.forEach(item => item.classList.add("is-visible"));
+                return;
+            }
+
+            const observer = new IntersectionObserver((entries, currentObserver) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                        currentObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            items.forEach(item => observer.observe(item));
+        })();
+    </script>
 </body>
 </html>

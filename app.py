@@ -688,38 +688,31 @@ def reviews_page():
     connection = get_db_connection()
 
     try:
-
         with connection.cursor() as cursor:
 
             cursor.execute("""
                 SELECT
-                    reviews.id,
-                    colleges.id,
-                    colleges.name,
-                    reviews.title,
-                    users.anonymous_name,
-                    reviews.overall,
-                    reviews.review_text,
-                    reviews.recommend,
-                    reviews.created_at
-
+                    reviews.id AS review_id,
+                    colleges.id AS college_id,
+                    colleges.name AS college_name,
+                    reviews.title AS title,
+                    users.anonymous_name AS anonymous_name,
+                    reviews.overall AS overall,
+                    reviews.review_text AS review_text,
+                    reviews.recommend AS recommend,
+                    reviews.created_at AS created_at
                 FROM reviews
-
                 JOIN colleges
                     ON reviews.college_id = colleges.id
-
                 JOIN users
                     ON reviews.user_id = users.id
-
                 ORDER BY reviews.created_at DESC
             """)
 
             reviews = cursor.fetchall()
 
     finally:
-
         connection.close()
-
 
     return render_template(
         "reviews.html",
@@ -727,7 +720,6 @@ def reviews_page():
         logged_in="user_id" in session,
         username=session.get("anonymous_name")
     )
-
 
 # =========================================================
 # USER DASHBOARD
