@@ -448,34 +448,20 @@ def generate_otp():
     )
 
 
-def send_otp_email(
-    receiver_email,
-    otp,
-    purpose="registration"
-):
+```python
+def send_otp_email(receiver_email, otp, purpose="registration"):
 
     message = EmailMessage()
 
     if purpose == "login":
-
-        message["Subject"] = (
-            "CollegeTruth - Login OTP"
-        )
-
+        message["Subject"] = "CollegeTruth - Login OTP"
     else:
-
-        message["Subject"] = (
-            "CollegeTruth - Email Verification OTP"
-        )
-
+        message["Subject"] = "CollegeTruth - Email Verification OTP"
 
     message["From"] = config.SMTP_EMAIL
-
     message["To"] = receiver_email
 
-
-    message.set_content(
-        f"""
+    message.set_content(f"""
 Hello,
 
 Welcome to CollegeTruth! 🎓
@@ -493,23 +479,31 @@ you can safely ignore this email.
 
 Regards,
 CollegeTruth Team
-"""
-    )
+""")
 
+    try:
+        with smtplib.SMTP(
+            config.SMTP_SERVER,
+            config.SMTP_PORT,
+            timeout=15
+        ) as server:
 
-    with smtplib.SMTP(
-        config.SMTP_SERVER,
-        config.SMTP_PORT
-    ) as server:
+            server.ehlo()
+            server.starttls()
+            server.ehlo()
 
-        server.starttls()
+            server.login(
+                config.SMTP_EMAIL,
+                config.SMTP_APP_PASSWORD
+            )
 
-        server.login(
-            config.SMTP_EMAIL,
-            config.SMTP_APP_PASSWORD
+            server.send_message(message)
+
+    except Exception as e:
+        app.logger.exception(
+            "CollegeTruth OTP email delivery failed: %s", e
         )
-
-        server.send_message(message)
+        raise
 
 
 # =========================================================
