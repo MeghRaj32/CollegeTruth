@@ -448,7 +448,7 @@ def generate_otp():
     )
 
 
-```python
+
 def send_otp_email(receiver_email, otp, purpose="registration"):
 
     message = EmailMessage()
